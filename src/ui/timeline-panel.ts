@@ -552,12 +552,41 @@ class TimelinePanel extends Container {
             updateKeyButtonStates();
         });
 
-        // cancel animation playback if user interacts with camera
-        events.on('camera.controller', () => {
+        // Camera controller events are emitted for pointer / wheel activity.
+        // Capture on release (not every move) so a camera drag creates or
+        // updates one key at the current playhead instead of flooding the track.
+        // Playback owns the camera, so never record while it is running.
+        let cameraInteraction = false;
+        let cameraInteractionMoved = false;
+        const onCameraController = (name: string) => {
             if (events.invoke('timeline.playing')) {
-                // stop
+                cameraInteraction = false;
+                cameraInteractionMoved = false;
+                return;
             }
-        });
+            if (name === 'pointerdown') {
+                cameraInteraction = true;
+                cameraInteractionMoved = false;
+            } else if (name === 'pointermove') {
+                cameraInteractionMoved = true;
+            } else if (name === 'pointerup' || name === 'pointercancel') {
+                if (cameraInteraction && cameraInteractionMoved) {
+                    cameraInteraction = false;
+                    cameraInteractionMoved = false;
+                    events.fire('track.addKey');
+                } else {
+                    cameraInteraction = false;
+                    cameraInteractionMoved = false;
+                }
+            } else if (name === 'wheel') {
+                events.fire('track.addKey');
+            } else if (name === 'posechange' && !events.invoke('timeline.playing')) {
+                // Position/rotation/FOV edits from the camera UI are emitted
+                // after the camera has changed, so capture the final pose.
+                events.fire('track.addKey');
+            }
+        };
+        events.on('camera.controller', onCameraController);
 
         // tooltips
         const shortcutManager: ShortcutManager = events.invoke('shortcutManager');

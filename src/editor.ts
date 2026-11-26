@@ -256,6 +256,10 @@ const registerEditorEvents = (events: Events, editHistory: EditHistory, scene: S
             }
 
             events.fire('camera.fov', camera.fov);
+            // Notify timeline capture after the camera has reached its new
+            // lens state. This is distinct from camera.fov, which is also
+            // emitted while evaluating a camera keyframe.
+            events.fire('camera.controller', 'posechange');
         }
     };
 
@@ -1309,7 +1313,7 @@ const registerEditorEvents = (events: Events, editHistory: EditHistory, scene: S
             rotation: { x: rotation.x, y: rotation.y, z: rotation.z }
         };
     });
-    events.on('camera.setPose', (pose: { position: Vec3; target: Vec3; fov?: number }, speed = 1) => {
+    events.on('camera.setPose', (pose: { position: Vec3; target: Vec3; fov?: number; roll?: number }, speed = 1) => {
         // assign fov before setPose so distance is computed using the new fovFactor
         if (pose.fov !== undefined) {
             // pose-driven fov (timeline playback, fly-to-pose) is not a user
@@ -1324,6 +1328,7 @@ const registerEditorEvents = (events: Events, editHistory: EditHistory, scene: S
             }
         }
         scene.camera.setPose(pose.position, pose.target, speed);
+        if (pose.roll !== undefined) scene.camera.roll = pose.roll;
     });
 
     events.function('camera.viewAngles', () => ({ pitch: scene.camera.elevation, yaw: scene.camera.azim }));
@@ -1333,9 +1338,13 @@ const registerEditorEvents = (events: Events, editHistory: EditHistory, scene: S
     });
     events.on('camera.setViewPosition', (position: Vec3) => {
         scene.camera.setViewPosition(position);
+        events.fire('camera.controller', 'posechange');
     });
     events.function('camera.viewRotation', () => scene.camera.viewRotation);
-    events.on('camera.setViewRotation', (rotation: Vec3) => scene.camera.setViewRotation(rotation));
+    events.on('camera.setViewRotation', (rotation: Vec3) => {
+        scene.camera.setViewRotation(rotation);
+        events.fire('camera.controller', 'posechange');
+    });
     events.fire('camera.poseReady');
 
     // hack: fire events to initialize UI

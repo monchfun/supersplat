@@ -10,6 +10,7 @@ type Pose = {
     position: Vec3;
     target: Vec3;
     fov?: number;
+    roll?: number;
 };
 
 // pose as stored in documents
@@ -19,6 +20,7 @@ type PackedPose = {
     position: number[];
     target: number[];
     fov?: number;
+    roll?: number;
 };
 
 type PoseSet = {
@@ -84,7 +86,8 @@ class CameraAnimTrack implements AnimTrack {
             frame,
             position: new Vec3(pose.position.x, pose.position.y, pose.position.z),
             target: new Vec3(pose.target.x, pose.target.y, pose.target.z),
-            fov: pose.fov
+            fov: pose.fov,
+            roll: pose.rotation?.z ?? 0
         };
 
         if (existingIndex === -1) {
@@ -145,7 +148,8 @@ class CameraAnimTrack implements AnimTrack {
             frame: toFrame,
             position: source.position.clone(),
             target: source.target.clone(),
-            fov: source.fov
+            fov: source.fov,
+            roll: source.roll
         });
 
         this.rebuildSpline();
@@ -169,7 +173,8 @@ class CameraAnimTrack implements AnimTrack {
             frame: p.frame,
             position: p.position.clone(),
             target: p.target.clone(),
-            fov: p.fov
+            fov: p.fov,
+            roll: p.roll
         }));
     }
 
@@ -179,7 +184,8 @@ class CameraAnimTrack implements AnimTrack {
             frame: p.frame,
             position: p.position.clone(),
             target: p.target.clone(),
-            fov: p.fov
+            fov: p.fov,
+            roll: p.roll
         }));
         this.rebuildSpline();
         this.events.fire('track.keysLoaded');
@@ -223,7 +229,8 @@ class CameraAnimTrack implements AnimTrack {
         posesData.forEach((pose) => {
             this.poses.push({
                 ...pose,
-                fov: pose.fov ?? defaultFov
+                fov: pose.fov ?? defaultFov,
+                roll: pose.roll ?? 0
             });
         });
         this.rebuildSpline();
@@ -246,7 +253,7 @@ class CameraAnimTrack implements AnimTrack {
             const p = orderedPoses[i];
             points.push(p.position.x, p.position.y, p.position.z);
             points.push(p.target.x, p.target.y, p.target.z);
-            points.push(p.fov);
+            points.push(p.fov, p.roll ?? 0);
         }
 
         if (orderedPoses.length > 1) {
@@ -256,19 +263,20 @@ class CameraAnimTrack implements AnimTrack {
                 ? CubicSpline.fromPointsLooping(duration, times, points, smoothness)
                 : CubicSpline.fromPoints(times, points, smoothness);
             const result: number[] = [];
-            const pose = { position: new Vec3(), target: new Vec3(), fov: 0 };
+            const pose = { position: new Vec3(), target: new Vec3(), fov: 0, roll: 0 };
 
             this.onTimelineChange = (frame: number) => {
                 spline.evaluate(frame, result);
                 pose.position.set(result[0], result[1], result[2]);
                 pose.target.set(result[3], result[4], result[5]);
                 pose.fov = result[6];
+                pose.roll = result[7];
                 this.events.fire('camera.setPose', pose, 0);
             };
         } else if (orderedPoses.length === 1) {
             // a single key can't form a spline; hold its pose at every frame
             const p = orderedPoses[0];
-            const pose = { position: p.position.clone(), target: p.target.clone(), fov: p.fov };
+            const pose = { position: p.position.clone(), target: p.target.clone(), fov: p.fov, roll: p.roll ?? 0 };
 
             this.onTimelineChange = () => {
                 this.events.fire('camera.setPose', pose, 0);
@@ -352,7 +360,8 @@ const registerCameraPosesEvents = (events: Events) => {
                         frame: pose.frame,
                         position: pack3(pose.position),
                         target: pack3(pose.target),
-                        fov: pose.fov
+                        fov: pose.fov,
+                        roll: pose.roll ?? 0
                     };
                 })
             }
@@ -374,7 +383,8 @@ const registerCameraPosesEvents = (events: Events) => {
                 frame: docPose.frame ?? index * fps,
                 position: new Vec3(docPose.position),
                 target: new Vec3(docPose.target),
-                fov: docPose.fov ?? defaultFov
+                fov: docPose.fov ?? defaultFov,
+                roll: docPose.roll ?? 0
             };
         });
 
