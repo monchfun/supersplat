@@ -120,6 +120,12 @@
     "mode-toolbar.xray": "Rayons X",
     "mode-toolbar.xray.tooltip": "Sélectionne à travers toutes les profondeurs. Désactivé, seule la surface visible est sélectionnée.",
     "panel.overlays": "Superpositions",
+    "panel.overlays.image-reference": "Image de référence",
+    "panel.overlays.image-upload": "Charger une image",
+    "panel.overlays.image-clear": "Supprimer l’image",
+    "panel.overlays.image-show": "Afficher l’image",
+    "panel.overlays.image-opacity": "Opacité de l’image",
+    "panel.overlays.image-scale": "Échelle de l’image",
     "panel.overlays.section-helpers": "Repères",
     "panel.overlays.section-diagnostics": "Diagnostic",
     "panel.overlays.grid": "Grille",
@@ -438,5 +444,12 @@
     "webmcp.import_url": "Importer depuis une URL",
     "webmcp.create_from_generator": "Créer depuis un générateur",
     "webmcp.instance_layer": "Instancier le calque",
-    "webmcp.export_scene": "Exporter la scène"
+    "webmcp.export_scene": "Exporter la scène",
+    "panel.scene.camera": "Camera",
+    "panel.scene.camera.position": "Position",
+    "panel.scene.camera.target": "Target",
+    "panel.scene.camera.fov": "Field of View",
+    "panel.scene.camera.views": "Saved View",
+    "panel.scene.camera.choose-view": "Choose saved view",
+    "panel.scene.camera.save": "Save view"
 }

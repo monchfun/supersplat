@@ -208,7 +208,10 @@ const registerDocEvents = (scene: Scene, events: Events) => {
 
             events.invoke('docDeserialize.timeline', document.timeline);
             events.invoke('docDeserialize.poseSets', document.poseSets, document.camera?.fov);
+            events.invoke('docDeserialize.cameraViews', document.cameraViews ?? []);
             events.invoke('docDeserialize.view', document.view);
+            events.invoke('docDeserialize.annotations', document.annotations ?? []);
+            events.invoke('imageOverlay.deserialize', document.imageOverlay);
             scene.camera.docDeserialize(document.camera);
 
             // refresh the pivot to reflect the loaded transform
@@ -319,7 +322,10 @@ const registerDocEvents = (scene: Scene, events: Events) => {
                 version: 1,
                 camera: scene.camera.docSerialize(),
                 view: events.invoke('docSerialize.view'),
+                annotations: events.invoke('docSerialize.annotations'),
+                imageOverlay: events.invoke('imageOverlay.serialize'),
                 poseSets: events.invoke('docSerialize.poseSets'),
+                cameraViews: events.invoke('docSerialize.cameraViews'),
                 timeline: events.invoke('docSerialize.timeline'),
                 resources: groups.map((group, i) => ({
                     filename: `resource_${i}.ply`,

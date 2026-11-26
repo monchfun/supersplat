@@ -157,7 +157,6 @@ class CameraInfoOverlay extends Container {
             }
 
             const { position, target } = events.invoke('camera.getPose');
-
             positionRow.update(`${fmt(position.x)}, ${fmt(position.y)}, ${fmt(position.z)}`);
             targetRow.update(`${fmt(target.x)}, ${fmt(target.y)}, ${fmt(target.z)}`);
         });

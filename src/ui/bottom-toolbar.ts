@@ -5,6 +5,7 @@ import type { ShortcutManager } from '../shortcut-manager';
 
 import { i18n } from './localization';
 import { MenuPanel } from './menu-panel';
+import annotationSvg from './svg/annotation-tag.svg';
 import measureSvg from './svg/measure.svg';
 import orientSvg from './svg/orient.svg';
 import redoSvg from './svg/redo.svg';
@@ -286,6 +287,21 @@ class BottomToolbar extends Container {
             class: 'toolbar-tool'
         });
 
+        const annotation = new Button({
+            id: 'bottom-toolbar-annotation',
+            class: 'toolbar-tool'
+        });
+        annotation.dom.setAttribute('aria-label', 'Add annotation');
+        annotation.dom.appendChild(createSvg(annotationSvg));
+
+        const preview = new Button({
+            id: 'bottom-toolbar-preview',
+            class: 'toolbar-tool'
+        });
+        preview.dom.setAttribute('aria-label', 'Preview scene');
+        preview.dom.title = 'Preview scene';
+        preview.dom.appendChild(createSvg(annotationSvg));
+
         const coordSpace = new Button({
             id: 'bottom-toolbar-coord-space',
             class: 'toolbar-toggle',
@@ -326,7 +342,9 @@ class BottomToolbar extends Container {
         this.append(new Element({ class: 'toolbar-separator' }));
         this.append(well(move, rotate, scale));
         this.append(new Element({ class: 'toolbar-separator' }));
-        this.append(well(measure, orient));
+        this.append(well(measure, orient, annotation));
+        this.append(new Element({ class: 'toolbar-separator' }));
+        this.append(preview);
         this.append(coordSpace);
         this.append(origin);
 
@@ -343,6 +361,11 @@ class BottomToolbar extends Container {
         scale.dom.addEventListener('click', () => events.fire('tool.scale'));
         measure.dom.addEventListener('click', () => events.fire('tool.measure'));
         orient.dom.addEventListener('click', () => events.fire('tool.orient'));
+        annotation.dom.addEventListener('click', () => events.fire('tool.annotation'));
+        preview.dom.addEventListener('click', () => events.fire('preview.toggle'));
+        events.on('preview.changed', (enabled: boolean) => {
+            preview.class[enabled ? 'add' : 'remove']('active');
+        });
         coordSpace.dom.addEventListener('click', () => events.fire('tool.toggleCoordSpace'));
         origin.dom.addEventListener('click', (e: MouseEvent) => {
             if (events.invoke('tool.active') === 'orient') {
@@ -370,6 +393,7 @@ class BottomToolbar extends Container {
             scale.class[toolName === 'scale' ? 'add' : 'remove']('active');
             measure.class[toolName === 'measure' ? 'add' : 'remove']('active');
             orient.class[toolName === 'orient' ? 'add' : 'remove']('active');
+            annotation.class[toolName === 'annotation' ? 'add' : 'remove']('active');
         });
 
         events.on('tool.coordSpace', (space: 'local' | 'world') => {

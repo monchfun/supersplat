@@ -2,6 +2,8 @@ import { Container, Label } from '@playcanvas/pcui';
 
 import type { Events } from '../events';
 
+import { AnnotationList } from './annotation-list';
+import { CameraSection } from './camera-section';
 import type { ClipboardMenu } from './clipboard-menu';
 import { ColorPanel } from './color-panel';
 import { i18n } from './localization';
@@ -98,9 +100,15 @@ class ScenePanel extends Container {
         });
         splatListContainer.append(splatList);
 
+        const annotationListContainer = new Container({ class: 'annotation-list-container' });
+        annotationListContainer.append(new Label({ class: 'annotation-list-heading', text: '标签' }));
+        annotationListContainer.append(new AnnotationList(events));
+
         this.append(sceneHeader);
         this.append(splatListContainer);
+        this.append(annotationListContainer);
         this.append(new Transform(events, clipboardMenu));
+        this.append(new CameraSection(events));
         this.append(new ColorPanel(events, clipboardMenu));
     }
 }

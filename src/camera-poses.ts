@@ -289,6 +289,32 @@ class CameraAnimTrack implements AnimTrack {
  */
 const registerCameraPosesEvents = (events: Events) => {
     const track = new CameraAnimTrack(events);
+    type CameraView = { name: string; position: number[]; target: number[]; fov: number };
+    let views: CameraView[] = [];
+    let savedViews = '[]';
+    events.function('camera.views', () => views.map((view) => ({ ...view, position: [...view.position], target: [...view.target] })));
+    events.function('camera.views.dirty', () => JSON.stringify(views) !== savedViews);
+    events.function('camera.views.add', (name: string) => {
+        const pose = events.invoke('camera.getPose');
+        views.push({ name, position: [pose.position.x, pose.position.y, pose.position.z], target: [pose.target.x, pose.target.y, pose.target.z], fov: pose.fov });
+        events.fire('camera.views.changed');
+    });
+    events.function('camera.views.remove', (index: number) => {
+        views.splice(index, 1);
+        events.fire('camera.views.changed');
+    });
+    events.function('docSerialize.cameraViews', () => events.invoke('camera.views'));
+    events.function('docDeserialize.cameraViews', (data: CameraView[] = []) => {
+        views = Array.isArray(data) ? data.filter((v) => v && typeof v.name === 'string' && Array.isArray(v.position) && v.position.length === 3 && v.position.every(Number.isFinite) && Array.isArray(v.target) && v.target.length === 3 && v.target.every(Number.isFinite) && Number.isFinite(v.fov)).map((v) => ({ ...v, position: [...v.position], target: [...v.target] })) : [];
+        savedViews = JSON.stringify(views);
+        events.fire('camera.views.changed');
+    });
+    events.on('doc.saved', () => { savedViews = JSON.stringify(views); });
+    events.on('scene.clear', () => { views = []; savedViews = '[]'; events.fire('camera.views.changed'); });
+    events.function('camera.views.apply', (index: number) => {
+        const view = views[index];
+        if (view) events.fire('camera.setPose', { position: new Vec3(view.position), target: new Vec3(view.target), fov: view.fov });
+    });
 
     // Expose the camera animation track
     events.function('camera.animTrack', () => {

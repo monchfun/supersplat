@@ -1,0 +1,23 @@
+.image-overlay-layer {
+    position: absolute;
+    inset: 0;
+    z-index: 0;
+    display: grid;
+    place-items: center;
+    overflow: hidden;
+    pointer-events: none;
+
+    &[hidden] {
+        display: none;
+    }
+}
+
+.image-overlay-image {
+    display: block;
+    max-width: 200%;
+    max-height: 200%;
+    height: auto;
+    object-fit: contain;
+    pointer-events: none;
+    user-select: none;
+}

@@ -120,7 +120,13 @@ const registerEditorEvents = (events: Events, editHistory: EditHistory, scene: S
     });
 
     events.function('scene.dirty', () => {
-        return editHistory.cursor !== lastExportCursor || antiAlias !== savedAntiAlias;
+        return (
+            editHistory.cursor !== lastExportCursor ||
+            antiAlias !== savedAntiAlias ||
+            !!events.invoke('annotations.dirty') ||
+            !!events.invoke('imageOverlay.dirty') ||
+            !!events.invoke('camera.views.dirty')
+        );
     });
 
     events.on('doc.saved', () => {
@@ -970,7 +976,7 @@ const registerEditorEvents = (events: Events, editHistory: EditHistory, scene: S
 
     events.on('select.delete', () => {
         // Don't delete gaussians when a point-placing tool is active (backspace deletes its points instead)
-        if (['measure', 'orient'].includes(events.invoke('tool.active'))) {
+        if (['measure', 'orient', 'annotation'].includes(events.invoke('tool.active'))) {
             return;
         }
         // Don't delete gaussians while a polygon selection is in progress (backspace removes the last point instead)
@@ -1301,6 +1307,7 @@ const registerEditorEvents = (events: Events, editHistory: EditHistory, scene: S
             fov: camera.fov
         };
     });
+    events.fire('camera.poseReady');
 
     events.on('camera.setPose', (pose: { position: Vec3; target: Vec3; fov?: number }, speed = 1) => {
         // assign fov before setPose so distance is computed using the new fovFactor

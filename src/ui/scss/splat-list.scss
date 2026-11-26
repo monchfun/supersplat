@@ -78,3 +78,55 @@
         }
     }
 }
+
+.annotation-list-container {
+    border-top: 1px solid $bcg-dark;
+    padding: 6px 0;
+}
+
+.annotation-list-heading {
+    padding: 4px 6px;
+    color: $text-secondary;
+}
+
+.annotation-list {
+    padding: 2px 0;
+
+    .annotation-list-item {
+        display: flex;
+        align-items: center;
+        min-height: 28px;
+        padding: 2px;
+
+        &:hover {
+            background-color: $bcg-darker;
+        }
+
+        &.hidden .annotation-list-text {
+            color: $text-secondary;
+            opacity: 0.6;
+        }
+    }
+
+    .annotation-list-text {
+        flex: 1 1 auto;
+        overflow: hidden;
+        padding-left: 4px;
+        text-overflow: ellipsis;
+        white-space: nowrap;
+    }
+
+    .annotation-list-action,
+    .annotation-list-delete {
+        flex: 0 0 24px;
+        width: 24px;
+        height: 24px;
+        padding: 4px;
+        color: $text-secondary;
+        cursor: pointer;
+
+        &:hover {
+            color: $text-primary;
+        }
+    }
+}

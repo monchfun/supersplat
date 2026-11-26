@@ -120,6 +120,12 @@
     "mode-toolbar.xray": "Рентген",
     "mode-toolbar.xray.tooltip": "Выбор сквозь все глубины. Выключено: выбирается только видимая поверхность.",
     "panel.overlays": "Наложения",
+    "panel.overlays.image-reference": "Эталонное изображение",
+    "panel.overlays.image-upload": "Загрузить изображение",
+    "panel.overlays.image-clear": "Удалить изображение",
+    "panel.overlays.image-show": "Показать изображение",
+    "panel.overlays.image-opacity": "Непрозрачность изображения",
+    "panel.overlays.image-scale": "Масштаб изображения",
     "panel.overlays.section-helpers": "Вспомогательные элементы",
     "panel.overlays.section-diagnostics": "Диагностика",
     "panel.overlays.grid": "Сетка",
@@ -438,5 +444,12 @@
     "webmcp.import_url": "Импортировать по URL",
     "webmcp.create_from_generator": "Создать генератором",
     "webmcp.instance_layer": "Инстанцировать слой",
-    "webmcp.export_scene": "Экспортировать сцену"
+    "webmcp.export_scene": "Экспортировать сцену",
+    "panel.scene.camera": "Camera",
+    "panel.scene.camera.position": "Position",
+    "panel.scene.camera.target": "Target",
+    "panel.scene.camera.fov": "Field of View",
+    "panel.scene.camera.views": "Saved View",
+    "panel.scene.camera.choose-view": "Choose saved view",
+    "panel.scene.camera.save": "Save view"
 }

@@ -120,6 +120,12 @@
     "mode-toolbar.xray": "X 射线",
     "mode-toolbar.xray.tooltip": "穿透所有深度进行选择。关闭后,仅选择可见表面。",
     "panel.overlays": "叠加层",
+    "panel.overlays.image-reference": "参考图片",
+    "panel.overlays.image-upload": "上传图片",
+    "panel.overlays.image-clear": "清除图片",
+    "panel.overlays.image-show": "显示图片",
+    "panel.overlays.image-opacity": "图片透明度",
+    "panel.overlays.image-scale": "图片缩放",
     "panel.overlays.section-helpers": "辅助项",
     "panel.overlays.section-diagnostics": "诊断",
     "panel.overlays.grid": "网格",
@@ -438,5 +444,12 @@
     "webmcp.import_url": "从 URL 导入",
     "webmcp.create_from_generator": "通过生成器创建",
     "webmcp.instance_layer": "实例化图层",
-    "webmcp.export_scene": "导出场景"
+    "webmcp.export_scene": "导出场景",
+    "panel.scene.camera": "相机",
+    "panel.scene.camera.position": "位置",
+    "panel.scene.camera.target": "目标点",
+    "panel.scene.camera.fov": "视野角度",
+    "panel.scene.camera.views": "已保存视角",
+    "panel.scene.camera.choose-view": "选择已保存视角",
+    "panel.scene.camera.save": "保存视角"
 }

@@ -120,6 +120,12 @@
     "mode-toolbar.xray": "X線",
     "mode-toolbar.xray.tooltip": "すべての深度を通して選択します。オフにすると、見えている表面のみ選択します。",
     "panel.overlays": "オーバーレイ",
+    "panel.overlays.image-reference": "参照画像",
+    "panel.overlays.image-upload": "画像をアップロード",
+    "panel.overlays.image-clear": "画像を削除",
+    "panel.overlays.image-show": "画像を表示",
+    "panel.overlays.image-opacity": "画像の不透明度",
+    "panel.overlays.image-scale": "画像の拡大率",
     "panel.overlays.section-helpers": "補助表示",
     "panel.overlays.section-diagnostics": "診断",
     "panel.overlays.grid": "グリッド",
@@ -438,5 +444,12 @@
     "webmcp.import_url": "URLからインポート",
     "webmcp.create_from_generator": "ジェネレーターから作成",
     "webmcp.instance_layer": "レイヤーをインスタンス化",
-    "webmcp.export_scene": "シーンをエクスポート"
+    "webmcp.export_scene": "シーンをエクスポート",
+    "panel.scene.camera": "Camera",
+    "panel.scene.camera.position": "Position",
+    "panel.scene.camera.target": "Target",
+    "panel.scene.camera.fov": "Field of View",
+    "panel.scene.camera.views": "Saved View",
+    "panel.scene.camera.choose-view": "Choose saved view",
+    "panel.scene.camera.save": "Save view"
 }

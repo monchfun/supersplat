@@ -28,6 +28,7 @@
 @use 'status-bar.scss';
 @use 'tool.scss';
 @use 'drop-overlay.scss';
+@use 'image-overlay.scss';
 
 * {
     font-size: 12px;
@@ -206,6 +207,27 @@ body {
     bottom: 17px;
     text-shadow: 1px 1px 4px black;
     font-family: ui-monospace, Menlo, Consolas, monospace;
+
+    .camera-info-controls {
+        display: flex;
+        align-items: center;
+        gap: 5px;
+        margin-top: 4px;
+        color: $text-primary;
+        font-size: 11px;
+
+        input[type='range'] { width: 92px; }
+        select, button {
+            max-width: 110px;
+            color: $text-primary;
+            background: rgba(0, 0, 0, 0.55);
+            border: 1px solid rgba(255, 255, 255, 0.25);
+            border-radius: 3px;
+            font: inherit;
+        }
+        button { cursor: pointer; padding: 2px 5px; }
+    }
+
 
     .camera-info-row {
         display: flex;

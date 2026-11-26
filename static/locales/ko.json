@@ -120,6 +120,12 @@
     "mode-toolbar.xray": "X-레이",
     "mode-toolbar.xray.tooltip": "모든 깊이를 통과하여 선택합니다. 끄면 보이는 표면만 선택합니다.",
     "panel.overlays": "오버레이",
+    "panel.overlays.image-reference": "참조 이미지",
+    "panel.overlays.image-upload": "이미지 업로드",
+    "panel.overlays.image-clear": "이미지 지우기",
+    "panel.overlays.image-show": "이미지 표시",
+    "panel.overlays.image-opacity": "이미지 불투명도",
+    "panel.overlays.image-scale": "이미지 크기",
     "panel.overlays.section-helpers": "도우미",
     "panel.overlays.section-diagnostics": "진단",
     "panel.overlays.grid": "그리드",
@@ -438,5 +444,12 @@
     "webmcp.import_url": "URL에서 가져오기",
     "webmcp.create_from_generator": "생성기로 만들기",
     "webmcp.instance_layer": "레이어 인스턴스",
-    "webmcp.export_scene": "장면 내보내기"
+    "webmcp.export_scene": "장면 내보내기",
+    "panel.scene.camera": "Camera",
+    "panel.scene.camera.position": "Position",
+    "panel.scene.camera.target": "Target",
+    "panel.scene.camera.fov": "Field of View",
+    "panel.scene.camera.views": "Saved View",
+    "panel.scene.camera.choose-view": "Choose saved view",
+    "panel.scene.camera.save": "Save view"
 }

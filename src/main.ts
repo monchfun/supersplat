@@ -1,6 +1,7 @@
 import { WebPCodec, WorkerQueue } from '@playcanvas/splat-transform';
 import { Color, createGraphicsDevice } from 'playcanvas';
 
+import { Annotations } from './annotations';
 import { registerCameraPosesEvents } from './camera-poses';
 import { CommandQueue } from './command-queue';
 import { registerDocEvents } from './doc';
@@ -12,6 +13,7 @@ import { Events } from './events';
 import { initFileHandler } from './file-handler';
 import { FileReadBlockedError, readHandle, repickBlocked } from './file-read';
 import { registerIframeApi } from './iframe-api';
+import { ImageOverlay } from './image-overlay';
 import { registerPreferences } from './preferences';
 import { registerPublishEvents } from './publish';
 import { registerRenderEvents } from './render';
@@ -158,6 +160,8 @@ const main = async () => {
     // construct the manager
     const scene = new Scene(events, sceneConfig, editorUI.canvas, graphicsDevice, commandQueue);
 
+    new ImageOverlay(events, editorUI.canvasContainer.dom, editorUI.annotationContainer.dom);
+
     // colors
     const bgClr = new Color();
     const selectedClr = new Color();
@@ -247,8 +251,18 @@ const main = async () => {
         busy: false
     };
 
+    // persistent scene annotations
+    const annotationTool = new Annotations(
+        events,
+        scene,
+        editorUI.canvas,
+        editorUI.canvasContainer.dom,
+        editorUI.annotationContainer.dom
+    );
+
     // tool manager
     const toolManager = new ToolManager(events);
+    toolManager.register('annotation', annotationTool);
     toolManager.register('rectSelection', new RectSelection(events, editorUI.toolsContainer.dom));
     toolManager.register('brushSelection', new BrushSelection(events, editorUI.toolsContainer.dom, mask));
     toolManager.register('sphereBrushSelection', new SphereBrushSelection(events, editorUI.toolsContainer.dom, mask));

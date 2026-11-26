@@ -1,4 +1,4 @@
-import { BooleanInput, Button, Container, Label } from '@playcanvas/pcui';
+import { BooleanInput, Button, Container, Label, SliderInput } from '@playcanvas/pcui';
 
 import type { Events } from '../events';
 import type { GridPlane } from '../infinite-grid';
@@ -90,6 +90,84 @@ class OverlaysPanel extends Container {
                 }
             });
         };
+
+        const imageOverlayToggle = new BooleanInput({
+            type: 'toggle',
+            class: 'settings-panel-row-toggle',
+            value: false,
+            enabled: false
+        });
+        const imageOverlayToggleRow = new Container({ class: 'settings-panel-row' });
+        const imageOverlayToggleLabel = new Label({ class: 'settings-panel-row-label' });
+        i18n.bindText(imageOverlayToggleLabel, 'panel.overlays.image-show');
+        imageOverlayToggleRow.append(imageOverlayToggleLabel);
+        imageOverlayToggleRow.append(imageOverlayToggle);
+        rowToggles(imageOverlayToggleRow, imageOverlayToggle);
+
+        const imageOverlayOpacity = new SliderInput({
+            class: 'settings-panel-row-slider',
+            min: 0,
+            max: 100,
+            step: 1,
+            value: 50
+        });
+        const imageOverlayOpacityRow = new Container({ class: 'settings-panel-row' });
+        const imageOverlayOpacityLabel = new Label({ class: 'settings-panel-row-label' });
+        i18n.bindText(imageOverlayOpacityLabel, 'panel.overlays.image-opacity');
+        imageOverlayOpacityRow.append(imageOverlayOpacityLabel);
+        imageOverlayOpacityRow.append(imageOverlayOpacity);
+
+        const imageOverlayScale = new SliderInput({
+            class: 'settings-panel-row-slider',
+            min: 10,
+            max: 200,
+            step: 1,
+            value: 50
+        });
+        const imageOverlayScaleRow = new Container({ class: 'settings-panel-row' });
+        const imageOverlayScaleLabel = new Label({ class: 'settings-panel-row-label' });
+        i18n.bindText(imageOverlayScaleLabel, 'panel.overlays.image-scale');
+        imageOverlayScaleRow.append(imageOverlayScaleLabel);
+        imageOverlayScaleRow.append(imageOverlayScale);
+
+        const imageOverlayActions = new Container({ class: ['settings-panel-row', 'image-overlay-actions'] });
+        const uploadImageButton = new Button({ class: 'options-panel-image-button' });
+        i18n.bindText(uploadImageButton, 'panel.overlays.image-upload');
+        const clearImageButton = new Button({ class: 'options-panel-image-button' });
+        i18n.bindText(clearImageButton, 'panel.overlays.image-clear');
+        clearImageButton.enabled = false;
+        const imageFileInput = document.createElement('input');
+        imageFileInput.type = 'file';
+        imageFileInput.accept = 'image/*';
+        imageFileInput.hidden = true;
+        uploadImageButton.dom.addEventListener('click', () => imageFileInput.click());
+        imageFileInput.addEventListener('change', () => {
+            const file = imageFileInput.files?.[0];
+            if (file) events.fire('imageOverlay.upload', file);
+            imageFileInput.value = '';
+        });
+        clearImageButton.on('click', () => events.fire('imageOverlay.clear'));
+        imageOverlayActions.append(uploadImageButton);
+        imageOverlayActions.append(clearImageButton);
+        imageOverlayActions.dom.appendChild(imageFileInput);
+
+        imageOverlayToggle.on('change', () => events.fire('imageOverlay.setVisible', imageOverlayToggle.value));
+        imageOverlayOpacity.on('change', (value: number) => events.fire('imageOverlay.setOpacity', value / 100));
+        imageOverlayScale.on('change', (value: number) => events.fire('imageOverlay.setScale', value));
+
+        events.on(
+            'imageOverlay.changed',
+            (state: { dataUrl: string; visible: boolean; opacity: number; scale: number }) => {
+                imageOverlayToggle.enabled = !!state.dataUrl;
+                imageOverlayToggle.value = state.visible;
+                imageOverlayOpacity.value = Math.round(state.opacity * 100);
+                imageOverlayScale.value = Math.round(state.scale);
+                imageOverlayOpacityRow.enabled = !!state.dataUrl;
+                imageOverlayScaleRow.enabled = !!state.dataUrl;
+                clearImageButton.enabled = !!state.dataUrl;
+                uploadImageButton.dom.title = state.dataUrl ? 'Replace image' : '';
+            }
+        );
 
         // show grid
 
@@ -286,6 +364,11 @@ class OverlaysPanel extends Container {
         rowToggles(overdrawRow, overdrawToggle);
 
         this.append(header);
+        this.append(sectionHeader('panel.overlays.image-reference'));
+        this.append(imageOverlayActions);
+        this.append(imageOverlayToggleRow);
+        this.append(imageOverlayOpacityRow);
+        this.append(imageOverlayScaleRow);
         this.append(sectionHeader('panel.overlays.section-helpers'));
         this.append(showGridRow);
         this.append(gridPlanesRow);
