@@ -25,8 +25,11 @@ type Results = {
         position: { x: number; y: number; z: number };
         target: { x: number; y: number; z: number };
         fov: number;
+        rotation: { x: number; y: number; z: number };
     };
     'camera.poses': readonly Pose[];
+    'camera.viewAngles': { pitch: number; yaw: number };
+    'camera.viewRotation': Vec3;
     'camera.showInfo': boolean;
     'camera.showPoses': boolean;
     'doc.name': string | null;

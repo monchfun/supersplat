@@ -447,7 +447,7 @@
     "webmcp.export_scene": "导出场景",
     "panel.scene.camera": "相机",
     "panel.scene.camera.position": "位置",
-    "panel.scene.camera.target": "目标点",
+    "panel.scene.camera.rotation": "旋转",
     "panel.scene.camera.fov": "视野角度",
     "panel.scene.camera.views": "已保存视角",
     "panel.scene.camera.choose-view": "选择已保存视角",

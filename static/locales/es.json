@@ -447,7 +447,7 @@
     "webmcp.export_scene": "Exportar escena",
     "panel.scene.camera": "Camera",
     "panel.scene.camera.position": "Position",
-    "panel.scene.camera.target": "Target",
+    "panel.scene.camera.rotation": "Rotación",
     "panel.scene.camera.fov": "Field of View",
     "panel.scene.camera.views": "Saved View",
     "panel.scene.camera.choose-view": "Choose saved view",

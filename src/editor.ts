@@ -1301,14 +1301,14 @@ const registerEditorEvents = (events: Events, editHistory: EditHistory, scene: S
         const camera = scene.camera;
         const position = camera.position;
         const focalPoint = camera.focalPoint;
+        const rotation = scene.camera.viewRotation;
         return {
             position: { x: position.x, y: position.y, z: position.z },
             target: { x: focalPoint.x, y: focalPoint.y, z: focalPoint.z },
-            fov: camera.fov
+            fov: camera.fov,
+            rotation: { x: rotation.x, y: rotation.y, z: rotation.z }
         };
     });
-    events.fire('camera.poseReady');
-
     events.on('camera.setPose', (pose: { position: Vec3; target: Vec3; fov?: number }, speed = 1) => {
         // assign fov before setPose so distance is computed using the new fovFactor
         if (pose.fov !== undefined) {
@@ -1325,6 +1325,18 @@ const registerEditorEvents = (events: Events, editHistory: EditHistory, scene: S
         }
         scene.camera.setPose(pose.position, pose.target, speed);
     });
+
+    events.function('camera.viewAngles', () => ({ pitch: scene.camera.elevation, yaw: scene.camera.azim }));
+    events.on('camera.setViewAngles', (angles: { pitch?: number; yaw?: number }) => {
+        const { camera } = scene;
+        camera.setViewAngles(angles.pitch ?? camera.elevation, angles.yaw ?? camera.azim);
+    });
+    events.on('camera.setViewPosition', (position: Vec3) => {
+        scene.camera.setViewPosition(position);
+    });
+    events.function('camera.viewRotation', () => scene.camera.viewRotation);
+    events.on('camera.setViewRotation', (rotation: Vec3) => scene.camera.setViewRotation(rotation));
+    events.fire('camera.poseReady');
 
     // hack: fire events to initialize UI
     events.fire('camera.fov', scene.camera.fov);

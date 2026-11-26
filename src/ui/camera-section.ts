@@ -10,10 +10,10 @@ class CameraSection extends PanelSection {
     constructor(events: Events) {
         super({ id: 'scene-camera', icon: '', localeKey: 'panel.scene.camera' });
         const position = new VectorInput({ precision: 3, dimensions: 3, placeholder: ['X', 'Y', 'Z'], value: [0, 0, 0] });
-        const target = new VectorInput({ precision: 3, dimensions: 3, placeholder: ['X', 'Y', 'Z'], value: [0, 0, 0] });
+        const rotation = new VectorInput({ precision: 2, dimensions: 3, placeholder: ['X', 'Y', 'Z'], value: [0, 0, 0] });
         const fov = new NumericInput({ precision: 1, min: 10, max: 120, value: 60 });
         this.addRow('panel.scene.camera.position', position);
-        this.addRow('panel.scene.camera.target', target);
+        this.addRow('panel.scene.camera.rotation', rotation);
         this.addRow('panel.scene.camera.fov', fov);
 
         const views = new SelectInput({ options: [] });
@@ -24,31 +24,39 @@ class CameraSection extends PanelSection {
 
         let updating = false;
         let ready = false;
+        let dragging = false;
+        const inputs = [...position.inputs, ...rotation.inputs, fov];
         const refresh = () => {
-            if (!ready) return;
-            if (this.dom.contains(document.activeElement)) return;
+            if (!ready || dragging || inputs.some((input) => input.dom.contains(document.activeElement))) return;
             const pose = events.invoke('camera.getPose');
-            if (!pose) return;
+            const angles = events.invoke('camera.viewRotation');
             updating = true;
             position.value = [pose.position.x, pose.position.y, pose.position.z];
-            target.value = [pose.target.x, pose.target.y, pose.target.z];
+            rotation.value = [angles.x, angles.y, angles.z];
             fov.value = pose.fov;
             updating = false;
         };
-        const apply = () => {
-            if (updating) return;
-            events.fire('camera.setPose', {
-                position: new Vec3(...position.value as [number, number, number]),
-                target: new Vec3(...target.value as [number, number, number]),
-                fov: fov.value
-            }, 0);
-        };
-        [position.inputs, target.inputs, fov].flat().forEach((input) => input.on('change', apply));
+        const canEdit = () => ready && !updating;
+        position.on('change', (value: number[]) => {
+            if (canEdit() && value.every(Number.isFinite)) events.fire('camera.setViewPosition', new Vec3(value));
+        });
+        rotation.on('change', (value: number[]) => {
+            if (canEdit() && value.every(Number.isFinite)) events.fire('camera.setViewRotation', new Vec3(value));
+        });
+        fov.on('change', (value: number) => {
+            if (canEdit() && Number.isFinite(value)) events.fire('camera.setFov', value);
+        });
+        inputs.forEach((input) => {
+            input.on('slider:mousedown', () => { dragging = true; });
+            input.on('slider:mouseup', () => { dragging = false; });
+        });
         views.on('change', (value: string | number) => {
+            if (!ready || value === '' || value == null) return;
             const index = Number(value);
             if (Number.isInteger(index) && index >= 0) events.invoke('camera.views.apply', index);
         });
         save.on('click', () => {
+            if (!ready) return;
             const list = events.invoke('camera.views') as { name: string }[];
             const name = window.prompt('Camera view name', `View ${list.length + 1}`);
             if (name?.trim()) events.invoke('camera.views.add', name.trim());

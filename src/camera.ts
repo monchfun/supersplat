@@ -107,6 +107,7 @@ class Camera extends Element {
     focalPointTween = new TweenValue({ x: 0, y: 0.5, z: 0 });
     azimElevTween = new TweenValue({ azim: 30, elev: -15 });
     distanceTween = new TweenValue({ distance: 1 });
+    roll = 0;
 
     minElev = -90;
     maxElev = 90;
@@ -327,6 +328,40 @@ class Camera extends Element {
 
         // return to perspective mode on rotation
         this.ortho = false;
+    }
+
+    // Rotate in place by moving the orbit pivot, not the camera.
+    setViewAngles(pitch: number, yaw: number) {
+        if (!Number.isFinite(pitch) || !Number.isFinite(yaw)) return;
+
+        const distance = (this.distance * this.sceneRadius) / this.fovFactor;
+        Camera.calcForwardVec(forwardVec, this.azim, this.elevation);
+        const position = this.focalPoint.add(forwardVec.mulScalar(distance));
+
+        this.setAzimElev(yaw, pitch, 0);
+        Camera.calcForwardVec(forwardVec, this.azim, this.elevation);
+        this.setFocalPoint(position.sub(forwardVec.mulScalar(distance)), 0);
+    }
+
+    // Translate the camera and its orbit pivot together, retaining the heading.
+    setViewPosition(position: Vec3) {
+        const distance = (this.distance * this.sceneRadius) / this.fovFactor;
+        Camera.calcForwardVec(forwardVec, this.azim, this.elevation);
+        this.setFocalPoint(forwardVec.mulScalar(-distance).add(position), 0);
+    }
+
+    setViewRotation(rotation: Vec3) {
+        const distance = (this.distance * this.sceneRadius) / this.fovFactor;
+        Camera.calcForwardVec(forwardVec, this.azim, this.elevation);
+        const position = this.focalPoint.add(forwardVec.mulScalar(distance));
+        this.setAzimElev(rotation.y, rotation.x, 0);
+        this.roll = rotation.z;
+        Camera.calcForwardVec(forwardVec, this.azim, this.elevation);
+        this.setFocalPoint(position.sub(forwardVec.mulScalar(distance)), 0);
+    }
+
+    get viewRotation() {
+        return new Vec3(this.elevation, this.azim, this.roll);
     }
 
     setDistance(distance: number, dampingFactorFactor = 1) {
@@ -772,7 +807,7 @@ class Camera extends Element {
             this.far = far;
         } else {
             this.mainCamera.setLocalPosition(cameraPosition);
-            this.mainCamera.setLocalEulerAngles(azimElev.elev, azimElev.azim, 0);
+            this.mainCamera.setLocalEulerAngles(azimElev.elev, azimElev.azim, this.roll);
 
             this.fitClippingPlanes(this.mainCamera.getLocalPosition(), this.mainCamera.forward);
 
@@ -1203,6 +1238,7 @@ class Camera extends Element {
             elev: this.elevation,
             distance: this.distance,
             fov: this.fov,
+            roll: this.roll,
             tonemapping: this.tonemapping
         };
     }
@@ -1212,6 +1248,7 @@ class Camera extends Element {
         this.setAzimElev(settings.azim, settings.elev, 0);
         this.setDistance(settings.distance, 0);
         this.fov = settings.fov;
+        this.roll = settings.roll ?? 0;
         this.tonemapping = settings.tonemapping;
     }
 
