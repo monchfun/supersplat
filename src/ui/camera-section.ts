@@ -17,6 +17,7 @@ class CameraSection extends PanelSection {
         this.addRow('panel.scene.camera.fov', fov);
 
         const views = new SelectInput({ options: [] });
+        views.placeholder = i18n.t('panel.scene.camera.choose-view');
         const save = new Button();
         i18n.bindText(save, 'panel.scene.camera.save');
         this.addRow('panel.scene.camera.views', views);
@@ -62,9 +63,9 @@ class CameraSection extends PanelSection {
             if (name?.trim()) events.invoke('camera.views.add', name.trim());
         });
         const refreshViews = () => {
-            const options = [{ v: '', t: i18n.t('panel.scene.camera.choose-view') }, ...(events.invoke('camera.views') as { name: string }[]).map((v, i) => ({ v: String(i), t: v.name }))];
+            const options = (events.invoke('camera.views') as { name: string }[]).map((v, i) => ({ v: String(i), t: v.name }));
             views.options = options;
-            views.value = '';
+            views.value = null;
         };
         i18n.onChange(refreshViews, views);
         events.on('camera.views.changed', refreshViews);

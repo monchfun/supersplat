@@ -48,6 +48,7 @@
     "panel.scene.transform.position": "Position",
     "panel.scene.transform.rotation": "Rotation",
     "panel.scene.transform.scale": "Échelle",
+    "panel.scene.transform.reset": "Réinitialiser la transformation",
     "panel.colors": "Couleurs",
     "panel.colors.tint": "Teinte",
     "panel.colors.temperature": "Température",

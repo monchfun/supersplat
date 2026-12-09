@@ -48,6 +48,7 @@
     "panel.scene.transform.position": "Позиция",
     "panel.scene.transform.rotation": "Вращение",
     "panel.scene.transform.scale": "Масштаб",
+    "panel.scene.transform.reset": "Сбросить преобразование",
     "panel.colors": "Цвета",
     "panel.colors.tint": "Оттенок",
     "panel.colors.temperature": "Температура",

@@ -48,6 +48,7 @@
     "panel.scene.transform.position": "位置",
     "panel.scene.transform.rotation": "回転",
     "panel.scene.transform.scale": "スケール",
+    "panel.scene.transform.reset": "変換をリセット",
     "panel.colors": "色",
     "panel.colors.tint": "色合い",
     "panel.colors.temperature": "温度",

@@ -48,6 +48,7 @@
     "panel.scene.transform.position": "위치",
     "panel.scene.transform.rotation": "회전",
     "panel.scene.transform.scale": "크기",
+    "panel.scene.transform.reset": "변환 재설정",
     "panel.colors": "색상",
     "panel.colors.tint": "색조",
     "panel.colors.temperature": "온도",

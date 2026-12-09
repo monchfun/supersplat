@@ -1,4 +1,4 @@
-import { NumericInput, VectorInput } from '@playcanvas/pcui';
+import { Button, NumericInput, VectorInput } from '@playcanvas/pcui';
 import { Quat, Vec3 } from 'playcanvas';
 
 import type { Events } from '../events';
@@ -6,9 +6,16 @@ import type { Pivot } from '../pivot';
 
 import type { ClipboardMenu, ClipboardSource } from './clipboard-menu';
 import { numberField, vectorField } from './clipboard-menu';
+import { i18n } from './localization';
 import { PanelSection } from './panel-section';
+import resetSvg from './svg/reset.svg';
 
 const v = new Vec3();
+
+const createSvg = (svgString: string) => {
+    const decodedStr = decodeURIComponent(svgString.substring('data:image/svg+xml,'.length));
+    return new DOMParser().parseFromString(decodedStr, 'image/svg+xml').documentElement;
+};
 
 class Transform extends PanelSection {
     constructor(events: Events, clipboardMenu: ClipboardMenu) {
@@ -17,6 +24,14 @@ class Transform extends PanelSection {
             icon: '',
             localeKey: 'panel.scene.transform'
         });
+
+        const resetButton = new Button({ class: 'panel-header-button', enabled: false });
+        resetButton.dom.appendChild(createSvg(resetSvg));
+        i18n.onChange(
+            () => resetButton.dom.setAttribute('aria-label', i18n.t('panel.scene.transform.reset')),
+            resetButton
+        );
+        this.header.append(resetButton);
 
         const positionVector = new VectorInput({
             precision: 3,
@@ -77,6 +92,17 @@ class Transform extends PanelSection {
 
             return [new Vec3(p[0], p[1], p[2]), q, new Vec3(s, s, s)];
         };
+
+        const resetTransform = () => {
+            const pivot = events.invoke('pivot') as Pivot;
+            const reset = [new Vec3(), new Quat(), new Vec3(1, 1, 1)] as const;
+            if (!pivot.transform.equalsTRS(...reset)) {
+                pivot.start();
+                pivot.moveTRS(...reset);
+                pivot.end();
+            }
+        };
+        resetButton.on('click', resetTransform);
 
         // update pivot with UI
         const updatePivot = (pivot: Pivot) => {
@@ -157,6 +183,7 @@ class Transform extends PanelSection {
         // toggle ui availability based on selection
         events.on('selection.changed', (selection) => {
             positionVector.enabled = rotationVector.enabled = scaleInput.enabled = !!selection;
+            resetButton.enabled = !!selection;
         });
 
         events.on('pivot.placed', (pivot: Pivot) => {
