@@ -25,6 +25,19 @@
     z-index: 1;
     background-color: $bcg-primary;
 
+    &.point-cloud-menu {
+        overflow: visible;
+    }
+
+    #scene-point-cloud {
+        width: 340px;
+        max-width: calc(100vw - 32px);
+
+        .panel-section-control {
+            width: 170px;
+        }
+    }
+
     .menu-row {
         min-width: 300px;
         height: 28px;

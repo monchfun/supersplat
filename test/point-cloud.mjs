@@ -5,6 +5,8 @@ import { BlobReadSource, MappedReadFileSystem } from './.build/src/io/read/file-
 import { loadSplatSource, PermutedChunkSource } from './.build/src/io/read/loader.js';
 import { readPlyPointCloud, POINT_CLOUD_COLUMN } from './.build/src/io/read/point-cloud.js';
 import { registerPointCloudEvents } from './.build/src/point-cloud.js';
+import { registerTimelineEvents } from './.build/src/timeline.js';
+import { registerTrackManagerEvents } from './.build/src/track-manager.js';
 import { Events } from './.build/src/events.js';
 
 const ascii = (rows, properties = ['float x', 'float y', 'float z', 'uchar red', 'uchar green', 'uchar blue']) =>
@@ -94,8 +96,99 @@ const pointCloudChecks = {
         finally { source.close(); }
     },
 
+    'point display track interpolates numeric controls and steps display and color during playback'() {
+        const events = new Events();
+        registerTimelineEvents(events);
+        registerPointCloudEvents(events);
+        const track = events.invoke('pointCloud.animTrack');
+        events.fire('pointCloud.set', { enabled: false, size: 2, opacity: 1 });
+        track.addKey(0);
+        events.fire('timeline.setFrame', 10);
+        events.fire('pointCloud.set', { enabled: true, size: 10, opacity: 0, color: 'height', heightAxis: 'z' });
+        track.addKey(10);
+        events.fire('doc.saved');
+        events.fire('timeline.setFrame', 5);
+        assert.deepEqual(events.invoke('pointCloud.settings'), {
+            enabled: false, size: 6, opacity: 0.5, color: 'rgb', heightAxis: 'y'
+        });
+        events.fire('timeline.setFrameRate', 1);
+        events.fire('timeline.setPlaying', true);
+        events.fire('update', 0.5);
+        assert.equal(events.invoke('pointCloud.settings').size, 6.4);
+        events.fire('timeline.setPlaying', false);
+        events.fire('timeline.setFrame', 10);
+        assert.equal(events.invoke('pointCloud.settings').enabled, true);
+        assert.equal(events.invoke('pointCloud.settings').heightAxis, 'z');
+        assert.equal(events.invoke('pointCloud.dirty'), false);
+        // Video rendering evaluates the same fractional time event.
+        events.fire('timeline.time', 2.5);
+        assert.equal(events.invoke('pointCloud.settings').size, 4);
+        assert.equal(events.invoke('pointCloud.dirty'), false);
+    },
+
+    'point display track edits use active timeline keys and support undo redo independently of camera'() {
+        const events = new Events();
+        registerTimelineEvents(events);
+        registerPointCloudEvents(events);
+        registerTrackManagerEvents(events);
+        const camera = { keys: [7] };
+        events.function('camera.animTrack', () => camera);
+        const history = [];
+        events.on('edit.add', op => history.push(op));
+        assert.deepEqual(events.invoke('track.keys'), [7]);
+        events.fire('track.setActive', 'pointCloud');
+        events.fire('track.addKey', 0);
+        events.fire('pointCloud.set', { size: 8 });
+        events.fire('track.addKey', 10);
+        events.fire('track.copyKey', 10, 20);
+        events.fire('track.moveKey', 20, 30);
+        assert.deepEqual(events.invoke('track.keys'), [0, 10, 30]);
+        history.at(-1).undo();
+        assert.deepEqual(events.invoke('track.keys'), [0, 10, 20]);
+        history.at(-1).do();
+        events.fire('track.removeKey', 10);
+        assert.deepEqual(events.invoke('track.keys'), [0, 30]);
+        history.at(-1).undo();
+        assert.deepEqual(events.invoke('track.keys'), [0, 10, 30]);
+        assert.deepEqual(camera.keys, [7]);
+        events.fire('track.setActive', 'camera');
+        assert.deepEqual(events.invoke('track.keys'), [7]);
+    },
+
+    'point display scene round trip restores animation at the saved playhead and clears keys'() {
+        const events = new Events();
+        registerTimelineEvents(events);
+        registerPointCloudEvents(events);
+        const track = events.invoke('pointCloud.animTrack');
+        track.addKey(0);
+        events.fire('pointCloud.set', { enabled: true, size: 12, opacity: 0.2 });
+        track.addKey(10);
+        events.fire('timeline.setFrame', 5);
+        const expected = events.invoke('pointCloud.settings');
+        const document = JSON.parse(JSON.stringify(events.invoke('docSerialize.pointCloud')));
+        const timeline = events.invoke('docSerialize.timeline');
+        events.fire('scene.clear');
+        assert.deepEqual(track.keys, []);
+        events.invoke('docDeserialize.timeline', timeline);
+        events.invoke('docDeserialize.pointCloud', document);
+        assert.deepEqual(events.invoke('pointCloud.settings'), expected);
+        assert.deepEqual(track.keys, [0, 10]);
+        assert.equal(events.invoke('pointCloud.dirty'), false);
+        // Returned documents and snapshots must not alias live key data.
+        document.keys[0].settings.size = 20;
+        const snapshot = track.snapshot();
+        snapshot[0].settings.size = 19;
+        assert.equal(events.invoke('docSerialize.pointCloud').keys[0].settings.size, 2);
+        events.fire('timeline.setFrames', 5);
+        assert.equal(events.invoke('pointCloud.settings').size, 2);
+        events.invoke('docDeserialize.pointCloud');
+        assert.deepEqual(track.keys, []);
+        assert.equal(events.invoke('pointCloud.settings').enabled, false);
+    },
+
     'point display settings save restore reset and clamp invalid inputs'() {
         const events = new Events();
+        registerTimelineEvents(events);
         registerPointCloudEvents(events);
         assert.equal(events.invoke('pointCloud.dirty'), false);
         events.fire('pointCloud.set', { enabled: true, size: 4, opacity: 0.5, color: 'height' });

@@ -1,12 +1,13 @@
 import { EventHandler } from 'playcanvas';
 import type { Color, Vec3 } from 'playcanvas';
 
+import type { AnimTrack } from './anim-track';
 import type { CameraAnimTrack, Pose } from './camera-poses';
 import type { AntiAliasMode } from './editor-splat-resource';
 import type { ExportDialogResult } from './export-options';
 import type { WriteTarget } from './io';
 import type { Pivot } from './pivot';
-import type { PointCloudSettings } from './point-cloud';
+import type { PointCloudSettings, PointCloudDocument } from './point-cloud';
 import type { UserStatus } from './publish';
 import type { Scene } from './scene';
 import type { ShortcutManager } from './shortcut-manager';
@@ -17,6 +18,9 @@ type FunctionCallback = (...args: never[]) => unknown;
 type Results = {
     'pointCloud.settings': PointCloudSettings;
     'pointCloud.dirty': boolean;
+    'pointCloud.animTrack': AnimTrack;
+    'docSerialize.pointCloud': PointCloudDocument;
+    'track.active': string;
     bgClr: Color;
     'camera.animTrack': CameraAnimTrack;
     'camera.bound': boolean;

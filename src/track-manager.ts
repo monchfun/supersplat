@@ -2,21 +2,19 @@ import type { AnimTrack } from './anim-track';
 import { AnimTrackEditOp } from './edit-ops';
 import type { Events } from './events';
 
-/**
- * Manages the active animation track and provides undo-wrapped
- * key operations. Resolves which track the user is interacting
- * with and ensures all mutations are undoable.
- *
- * For now, the active track is always the camera track.
- * When selection-based switching is added, getActiveTrack()
- * will inspect the current selection.
- */
+// The timeline UI selects a track. Programmatic camera APIs keep their own track.
 const registerTrackManagerEvents = (events: Events) => {
-    // Get the animation track of the currently active element.
-    // For now, always returns the camera animation track.
-    const getActiveTrack = (): AnimTrack | null => {
-        return events.invoke('camera.animTrack') ?? null;
-    };
+    let active = 'camera';
+    events.function('track.active', () => active);
+    events.on('track.setActive', (value: string) => {
+        if (value !== 'camera' && value !== 'pointCloud') return;
+        if (active === value) return;
+        active = value;
+        events.fire('track.active', active);
+        events.fire('track.keysLoaded');
+    });
+    const getActiveTrack = (): AnimTrack | null =>
+        events.invoke(active === 'pointCloud' ? 'pointCloud.animTrack' : 'camera.animTrack') ?? null;
 
     // Helper: execute an edit on the active track wrapped in undo.
     // The editFn must return true if it modified the track, false if it was a no-op.

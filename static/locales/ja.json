@@ -460,5 +460,7 @@
     "panel.point-cloud.color": "Point color",
     "panel.point-cloud.rgb": "Original RGB",
     "panel.point-cloud.height": "Height",
-    "panel.point-cloud.height-axis": "Height axis"
+    "panel.point-cloud.height-axis": "Height axis",
+    "timeline.track": "Animation track",
+    "mode-toolbar.point-cloud.tooltip": "Point cloud display\nClick to toggle. Hold to adjust size, opacity and color."
 }

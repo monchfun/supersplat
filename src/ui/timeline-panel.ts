@@ -323,6 +323,17 @@ class TimelinePanel extends Container {
 
         super(args);
 
+        const track = new SelectInput({ value: 'camera', options: [] });
+        i18n.onChange(() => track.dom.setAttribute('aria-label', i18n.t('timeline.track')), track);
+        i18n.bindOptions(track, () => [
+            { v: 'camera', t: i18n.t('panel.scene.camera') },
+            { v: 'pointCloud', t: i18n.t('panel.point-cloud') }
+        ]);
+        track.on('change', (value: string) => events.fire('track.setActive', value));
+        events.on('track.active', (value: string) => {
+            track.value = value;
+        });
+
         // play controls
 
         const prev = new Button({
@@ -461,6 +472,7 @@ class TimelinePanel extends Container {
         });
         spacerR.append(settingsControls);
 
+        spacerL.append(track);
         controlsWrap.append(spacerL);
         controlsWrap.append(buttonControls);
         controlsWrap.append(spacerR);
@@ -559,7 +571,7 @@ class TimelinePanel extends Container {
         let cameraInteraction = false;
         let cameraInteractionMoved = false;
         const onCameraController = (name: string) => {
-            if (events.invoke('timeline.playing')) {
+            if (events.invoke('timeline.playing') || events.invoke('track.active') === 'pointCloud') {
                 cameraInteraction = false;
                 cameraInteractionMoved = false;
                 return;

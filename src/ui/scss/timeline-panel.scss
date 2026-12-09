@@ -52,6 +52,16 @@
             flex-basis: 0;
             justify-content: flex-end;
 
+            &:first-child {
+                justify-content: flex-start;
+                align-items: center;
+
+                > .pcui-select-input {
+                    width: 120px;
+                    margin: 0 4px;
+                }
+            }
+
             > #settings-controls {
                 display: flex;
                 align-items: center;

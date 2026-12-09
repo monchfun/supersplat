@@ -460,5 +460,7 @@
     "panel.point-cloud.color": "点颜色",
     "panel.point-cloud.rgb": "原始 RGB",
     "panel.point-cloud.height": "高度",
-    "panel.point-cloud.height-axis": "高度轴"
+    "panel.point-cloud.height-axis": "高度轴",
+    "timeline.track": "动画轨道",
+    "mode-toolbar.point-cloud.tooltip": "点云显示\n点击切换，长按调整点大小、不透明度和颜色"
 }

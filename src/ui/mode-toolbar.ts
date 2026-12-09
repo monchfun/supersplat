@@ -9,8 +9,10 @@ import { VIEW_MODES } from '../view-mode';
 import { i18n } from './localization';
 import type { MenuItem } from './menu-panel';
 import { MenuPanel } from './menu-panel';
+import { PointCloudSection } from './point-cloud-section';
 import centersSvg from './svg/centers.svg';
 import markersSvg from './svg/markers.svg';
+import pointCloudSvg from './svg/point-cloud.svg';
 import ringsSvg from './svg/rings.svg';
 import xraySvg from './svg/xray.svg';
 import { createSwitch } from './toolbar-switch';
@@ -244,9 +246,21 @@ class ModeToolbar extends Container {
         tooltips.register(xray, describe('mode-toolbar.xray', 'selection.toggleUseDepth'), 'bottom');
         xray.on('click', () => events.fire('selection.toggleUseDepth'));
 
+        const pointCloud = toggle(pointCloudSvg, 'panel.point-cloud');
+        const pointCloudMenu = new MenuPanel([]);
+        pointCloudMenu.class.add('point-cloud-menu');
+        pointCloudMenu.append(new PointCloudSection(events));
+        holdToOpen(pointCloud, pointCloudMenu, () => {
+            events.fire('pointCloud.set', { enabled: !events.invoke('pointCloud.settings').enabled });
+        });
+        tooltips.register(pointCloud, () => i18n.t('mode-toolbar.point-cloud.tooltip'), 'bottom');
+        setActive(pointCloud, events.invoke('pointCloud.settings').enabled);
+        events.on('pointCloud.changed', () => setActive(pointCloud, events.invoke('pointCloud.settings').enabled));
+
         this.append(modeGroup);
         this.append(markers);
         this.append(xray);
+        this.append(pointCloud);
 
         // the toolbar is constructed before the editor registers its state, so
         // start from the editor's defaults and follow the notify events; a

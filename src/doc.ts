@@ -323,7 +323,7 @@ const registerDocEvents = (scene: Scene, events: Events) => {
                 version: 1,
                 camera: scene.camera.docSerialize(),
                 view: events.invoke('docSerialize.view'),
-                pointCloud: events.invoke('pointCloud.settings'),
+                pointCloud: events.invoke('docSerialize.pointCloud'),
                 annotations: events.invoke('docSerialize.annotations'),
                 imageOverlay: events.invoke('imageOverlay.serialize'),
                 poseSets: events.invoke('docSerialize.poseSets'),
