@@ -452,5 +452,13 @@
     "panel.scene.camera.fov": "Field of View",
     "panel.scene.camera.views": "Saved View",
     "panel.scene.camera.choose-view": "Choose saved view",
-    "panel.scene.camera.save": "Save view"
+    "panel.scene.camera.save": "Save view",
+    "panel.point-cloud": "Point cloud",
+    "panel.point-cloud.enabled": "Show all layers as points",
+    "panel.point-cloud.size": "Point size (px)",
+    "panel.point-cloud.opacity": "Point opacity",
+    "panel.point-cloud.color": "Point color",
+    "panel.point-cloud.rgb": "Original RGB",
+    "panel.point-cloud.height": "Height",
+    "panel.point-cloud.height-axis": "Height axis"
 }

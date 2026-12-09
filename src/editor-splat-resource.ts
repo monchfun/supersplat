@@ -23,6 +23,7 @@ import {
 
 import { PermutedChunkSource } from './io';
 import type { BlobReadSource } from './io';
+import { POINT_CLOUD_COLUMN } from './io/read/point-cloud';
 
 const SH_REST_COUNTS = [0, 9, 24, 45];
 
@@ -82,6 +83,10 @@ class EditorSplatResource extends GSplatContainer {
     // editor state belongs to the instance list, not to the static resource
     readonly initialState: Uint8Array;
     readonly propertyNames: ReadonlySet<string>;
+
+    get isPointCloud() {
+        return this.propertyNames.has(POINT_CLOUD_COLUMN);
+    }
 
     // number of layers (Splats) referencing this static data. Layers can share a
     // resource - duplicate and separate create a new layer over the same

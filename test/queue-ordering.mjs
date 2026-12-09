@@ -15,6 +15,7 @@ import { Events } from './.build/src/events.js';
 import { runSelectionGesture } from './.build/src/selection-gesture.js';
 import { editorCommandChecks } from './editor-commands.mjs';
 import { importAnalysisChecks } from './import-analysis.mjs';
+import { pointCloudChecks } from './point-cloud.mjs';
 import { timelineChecks } from './timeline.mjs';
 import { webmcpChecks } from './webmcp.mjs';
 
@@ -69,6 +70,7 @@ const checks = {
     ...editorCommandChecks,
     ...webmcpChecks,
     ...importAnalysisChecks,
+    ...pointCloudChecks,
     ...timelineChecks,
 
     async 'enqueue is strictly FIFO'() {

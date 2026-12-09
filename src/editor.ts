@@ -125,7 +125,8 @@ const registerEditorEvents = (events: Events, editHistory: EditHistory, scene: S
             antiAlias !== savedAntiAlias ||
             !!events.invoke('annotations.dirty') ||
             !!events.invoke('imageOverlay.dirty') ||
-            !!events.invoke('camera.views.dirty')
+            !!events.invoke('camera.views.dirty') ||
+            !!events.invoke('pointCloud.dirty')
         );
     });
 

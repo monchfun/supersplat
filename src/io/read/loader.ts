@@ -14,6 +14,8 @@ import type {
 } from '@playcanvas/splat-transform';
 import { ZipReadFileSystem, getInputFormat, readFile, selectLod } from '@playcanvas/splat-transform';
 
+import { readPlyPointCloud } from './point-cloud';
+
 type LoadResult = {
     source: ChunkSource;
     transform: Transform;
@@ -173,6 +175,18 @@ const loadSplatSource = async (
     const inputFormat = getInputFormat(filename);
     const lowerFilename = filename.toLowerCase();
     let source: ChunkSource;
+
+    if (inputFormat === 'ply') {
+        const file = await fileSystem.createSource(filename);
+        try {
+            const points = await readPlyPointCloud(file);
+            if (points) return { source: points, transform: points.meta.transform, reorder: !skipReorder };
+        } catch (error) {
+            file.close();
+            throw error;
+        }
+        file.close();
+    }
 
     if (inputFormat === 'sog' && lowerFilename.endsWith('.sog')) {
         const archive = await fileSystem.createSource(filename);

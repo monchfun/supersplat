@@ -7,6 +7,7 @@ import { CameraSection } from './camera-section';
 import type { ClipboardMenu } from './clipboard-menu';
 import { ColorPanel } from './color-panel';
 import { i18n } from './localization';
+import { PointCloudSection } from './point-cloud-section';
 import { SplatList } from './splat-list';
 import sceneImportSvg from './svg/import.svg';
 import sceneNewSvg from './svg/new.svg';
@@ -109,6 +110,7 @@ class ScenePanel extends Container {
         this.append(annotationListContainer);
         this.append(new Transform(events, clipboardMenu));
         this.append(new CameraSection(events));
+        this.append(new PointCloudSection(events));
         this.append(new ColorPanel(events, clipboardMenu));
     }
 }

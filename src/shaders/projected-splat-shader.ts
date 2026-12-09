@@ -100,7 +100,7 @@ fn vertexMain(input: VertexInput) -> VertexOutput {
 
     let alphaByte = (b >> 16u) & 0xffu;
     let alpha = decodeSplatAlpha(alphaByte);
-    let flags = (b >> 24u) & 3u;
+    let flags = (b >> 24u) & 7u;
     // a zero-alpha splat is invisible to the gaussian pass but is still a real,
     // editable splat: keep its quad wherever rings mode would draw its ring band
     // (mirroring the fragment shader's eligibility test) so it renders and picks
@@ -135,7 +135,7 @@ fn vertexMain(input: VertexInput) -> VertexOutput {
         // selected), quads whose fragments could not contribute anything skip
         // rasterization entirely instead of blending transparent pixels - only
         // ring bands and the selection outline still need them
-        let drawn = select(uniform.showGaussians != 0u, uniform.showSelectedGaussians != 0u || uniform.outlineMode != 0u, (flags & 1u) != 0u);
+        let drawn = (flags & 4u) != 0u || select(uniform.showGaussians != 0u, uniform.showSelectedGaussians != 0u || uniform.outlineMode != 0u, (flags & 1u) != 0u);
         if (!drawn && !ringEligible) {
             output.position = discardPosition;
             return output;
@@ -143,8 +143,8 @@ fn vertexMain(input: VertexInput) -> VertexOutput {
       #endif
     #endif
     #ifdef PICK_PASS
-        if ((uniform.pickOp == 0 && flags != 0u)
-            || (uniform.pickOp == 1 && flags != 1u)
+        if ((uniform.pickOp == 0 && (flags & 3u) != 0u)
+            || (uniform.pickOp == 1 && (flags & 3u) != 1u)
             || (uniform.pickOp == 2 && (flags & 2u) != 0u)) {
             output.position = discardPosition;
             return output;
@@ -310,7 +310,7 @@ fn fragmentMain(input: FragmentInput) -> FragmentOutput {
     #ifdef PICK_PASS
         if (uniform.pickMode == 1) {
             let depth = (gaussianDepth - uniform.cameraParams.z) / (uniform.cameraParams.y - uniform.cameraParams.z);
-            let contribution = splatAlpha(radius, opacity);
+            let contribution = select(splatAlpha(radius, opacity), opacity, (gaussianFlags & 4u) != 0u);
             if (contribution < 1.0 / 255.0) {
                 discard;
             }
@@ -338,6 +338,9 @@ fn fragmentMain(input: FragmentInput) -> FragmentOutput {
         let norm = normExp(radius);
         let showGaussian = select(uniform.showGaussians != 0u, uniform.showSelectedGaussians != 0u, selected);
         var alpha = select(0.0, splatAlpha(radius, opacity), showGaussian);
+        if ((gaussianFlags & 4u) != 0u) {
+            alpha = min(opacity, 1.0);
+        }
         let packedMid = unpack2x16float(packedColor1);
         var color = vec3f(unpack2x16float(packedColor0), packedMid.x);
         // Rings apply only to the selected splat's gaussians (gaussianId is the

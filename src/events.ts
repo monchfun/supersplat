@@ -6,6 +6,7 @@ import type { AntiAliasMode } from './editor-splat-resource';
 import type { ExportDialogResult } from './export-options';
 import type { WriteTarget } from './io';
 import type { Pivot } from './pivot';
+import type { PointCloudSettings } from './point-cloud';
 import type { UserStatus } from './publish';
 import type { Scene } from './scene';
 import type { ShortcutManager } from './shortcut-manager';
@@ -14,6 +15,8 @@ import type { Splat } from './splat';
 type FunctionCallback = (...args: never[]) => unknown;
 
 type Results = {
+    'pointCloud.settings': PointCloudSettings;
+    'pointCloud.dirty': boolean;
     bgClr: Color;
     'camera.animTrack': CameraAnimTrack;
     'camera.bound': boolean;

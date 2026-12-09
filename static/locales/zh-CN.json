@@ -452,5 +452,13 @@
     "panel.scene.camera.fov": "视野角度",
     "panel.scene.camera.views": "已保存视角",
     "panel.scene.camera.choose-view": "选择已保存视角",
-    "panel.scene.camera.save": "保存视角"
+    "panel.scene.camera.save": "保存视角",
+    "panel.point-cloud": "点云显示",
+    "panel.point-cloud.enabled": "全部以点云显示",
+    "panel.point-cloud.size": "点大小（像素）",
+    "panel.point-cloud.opacity": "点不透明度",
+    "panel.point-cloud.color": "点颜色",
+    "panel.point-cloud.rgb": "原始 RGB",
+    "panel.point-cloud.height": "高度",
+    "panel.point-cloud.height-axis": "高度轴"
 }

@@ -14,6 +14,7 @@ import { initFileHandler } from './file-handler';
 import { FileReadBlockedError, readHandle, repickBlocked } from './file-read';
 import { registerIframeApi } from './iframe-api';
 import { ImageOverlay } from './image-overlay';
+import { registerPointCloudEvents } from './point-cloud';
 import { registerPreferences } from './preferences';
 import { registerPublishEvents } from './publish';
 import { registerRenderEvents } from './render';
@@ -89,6 +90,7 @@ const getURLArgs = () => {
 const main = async () => {
     // root events object
     const events = new Events();
+    registerPointCloudEvents(events);
 
     // url
     const url = new URL(window.location.href);

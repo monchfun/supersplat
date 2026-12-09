@@ -300,10 +300,12 @@ class ProjectedSplatRenderer {
             'splat.positionsChanged',
             'splat.colorsChanged',
             'splat.visibility',
-            'splat.moved'
+            'splat.moved',
+            'pointCloud.changed'
         ]) {
             scene.events.on(name, () => {
                 this.contentVersion++;
+                scene.forceRender = true;
             });
         }
 
@@ -552,6 +554,8 @@ class ProjectedSplatRenderer {
             new UniformFormat('colorRow1', UNIFORMTYPE_VEC4),
             new UniformFormat('colorRow2', UNIFORMTYPE_VEC4),
             new UniformFormat('lockedColor', UNIFORMTYPE_VEC4),
+            new UniformFormat('pointSettings', UNIFORMTYPE_VEC4),
+            new UniformFormat('pointHeight', UNIFORMTYPE_VEC2),
             new UniformFormat('visible', UNIFORMTYPE_UINT),
             new UniformFormat('selectionEnabled', UNIFORMTYPE_UINT),
             new UniformFormat('pickOp', UNIFORMTYPE_INT),
@@ -973,6 +977,9 @@ class ProjectedSplatRenderer {
         // up with centres on, the selected ones with selection centres on.
         // Each overlay takes a group mask: bit 0 unselected, bit 1 selected
         const editView = events.invoke('view.editView');
+        const pointCloud = events.invoke('pointCloud.settings');
+        const heightAxis = pointCloud?.heightAxis ?? 'y';
+        const selectedPoints = selectedSplat?.resource.isPointCloud || pointCloud?.enabled;
         const centerSize = events.invoke('view.centerSize') as number;
         const numSelected = selectedSplat?.instances.numSelected ?? 0;
         const showUnselectedCenters = events.invoke('view.centers') && editView;
@@ -982,6 +989,7 @@ class ProjectedSplatRenderer {
         // selection would blank the heat map under its dots: skip them there
         const showCenters =
             !!selectedSplat &&
+            !selectedPoints &&
             camera.renderOverlays &&
             centerSize > 0 &&
             !this.scene.overdrawRender &&
@@ -1083,7 +1091,8 @@ class ProjectedSplatRenderer {
             const { splat } = placement;
             const { instances } = splat;
             const resource = splat.resource;
-            const bands = Math.min(viewBands, resource.shBands);
+            const points = resource.isPointCloud || pointCloud?.enabled;
+            const bands = points ? 0 : Math.min(viewBands, resource.shBands);
             const compute = this.getCompute(placement, bands);
             const selectionEnabled = selectedSplat === splat && camera.renderOverlays;
             // only the layer the panel is editing previews, and an empty selection
@@ -1144,13 +1153,23 @@ class ProjectedSplatRenderer {
             compute.setParameter('colorRow1', this.previewRows.subarray(4, 8));
             compute.setParameter('colorRow2', this.previewRows.subarray(8, 12));
             compute.setParameter('lockedColor', [lockedColor.r, lockedColor.g, lockedColor.b, lockedColor.a]);
+            compute.setParameter('pointSettings', [
+                (pointCloud?.size ?? 2) * window.devicePixelRatio,
+                pointCloud?.opacity ?? 1,
+                pointCloud?.color === 'height' ? ['x', 'y', 'z'].indexOf(heightAxis) + 1 : 0,
+                points ? 1 : 0
+            ]);
+            compute.setParameter('pointHeight', [
+                splat.worldBound.center[heightAxis] - splat.worldBound.halfExtents[heightAxis],
+                splat.worldBound.center[heightAxis] + splat.worldBound.halfExtents[heightAxis]
+            ]);
             compute.setParameter('visible', splat.visible ? 1 : 0);
             compute.setParameter('selectionEnabled', selectionEnabled ? 1 : 0);
             compute.setParameter('pickOp', -1);
-            compute.setParameter('minPixelSize', minPixelSize);
+            compute.setParameter('minPixelSize', points ? 0 : minPixelSize);
             compute.setParameter(
                 'antiAlias',
-                effectiveModel(splat.resource.model, antiAlias) === 'antialiased' ? 1 : 0
+                !points && effectiveModel(splat.resource.model, antiAlias) === 'antialiased' ? 1 : 0
             );
             compute.setParameter('near', cameraComponent.nearClip);
             compute.setParameter('far', sortFar);
@@ -1161,7 +1180,7 @@ class ProjectedSplatRenderer {
             // culled splats of the selected layer stay projected while the
             // centres overlay is up, so their centres still draw
             compute.setParameter('keepCulled', showCenters && selectedSplat === splat ? 1 : 0);
-            compute.setParameter('minContribution', this.stochastic ? this.motionContribution : 0);
+            compute.setParameter('minContribution', this.stochastic && !points ? this.motionContribution : 0);
             // rings draw from the survivor list, so the projector never culls a
             // splat whose ring would show: the groups with rings on, as a mask
             compute.setParameter('keepRings', selectionEnabled ? ringsMask : 0);

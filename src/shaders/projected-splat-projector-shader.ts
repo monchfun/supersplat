@@ -119,6 +119,9 @@ struct ProjectorUniforms {
     colorRow1: vec4f,
     colorRow2: vec4f,
     lockedColor: vec4f,
+    // diameter in physical pixels, opacity, height colouring, point mode
+    pointSettings: vec4f,
+    pointHeight: vec2f,
     visible: u32,
     selectionEnabled: u32,
     pickOp: i32,
@@ -356,6 +359,14 @@ fn main(
     // and after it (aaFactor, the engine's GSPLAT_AA compensation); without it
     // small and distant splats draw too bright
     let lowpass = select(LOWPASS, AA_FILTER, uniforms.antiAlias != 0u);
+    let pointMode = uniforms.pointSettings.w != 0.0;
+    if (pointMode) {
+        // The rasterizer uses 2*sqrt(2*lambda) as its radius.
+        let pointCov = uniforms.pointSettings.x * uniforms.pointSettings.x / 32.0;
+        cov00 = max(pointCov, 0.001) - lowpass;
+        cov01 = 0.0;
+        cov11 = max(pointCov, 0.001) - lowpass;
+    }
     let rawDeterminant = cov00 * cov11 - cov01 * cov01;
     cov00 += lowpass;
     cov11 += lowpass;
@@ -373,7 +384,7 @@ fn main(
     let mid = 0.5 * (cov00 + cov11);
     let radius = length(vec2f(0.5 * (cov00 - cov11), cov01));
     let lambda1 = mid + radius;
-    let lambda2 = max(mid - radius, 0.1);
+    let lambda2 = max(mid - radius, select(0.1, 0.001, pointMode));
 
     // skip splats whose projected size falls below the cull threshold. With the
     // centres overlay up they are projected anyway - their centre still draws -
@@ -430,7 +441,7 @@ fn main(
     // footprint the splat had there bounds the gather as well: footprints
     // scale with focal length over depth (focal length alone in ortho)
     var occluded = false;
-    if (uniforms.occlusionEnabled != 0u && !ringKept) {
+    if (uniforms.occlusionEnabled != 0u && !ringKept && !pointMode) {
         let prevClip = uniforms.prevViewProj * worldCenter;
         let prevDepth = -(uniforms.prevView * worldCenter).z;
         let prevOrtho = uniforms.prevClipZ.z != 0.0;
@@ -477,6 +488,14 @@ fn main(
     }
 
     var color = textureLoad(splatColor, uv, 0);
+    if (pointMode) {
+        color.a = uniforms.pointSettings.y;
+        if (uniforms.pointSettings.z != 0.0) {
+            let heightAxis = u32(uniforms.pointSettings.z) - 1u;
+            let height = (worldCenter[heightAxis] - uniforms.pointHeight.x) / max(uniforms.pointHeight.y - uniforms.pointHeight.x, 0.000001);
+            color = vec4f(turbo(clamp(height, 0.0, 1.0)), color.a);
+        }
+    }
     // the gaussian's committed grade, then the panel's pending one if this
     // gaussian is part of what an Apply would affect. The alpha factors are
     // resolved first, because the contribution cull below needs the opacity
@@ -612,6 +631,7 @@ fn main(
             | (encodeSplatAlpha(color.a) << 16u)
             | select(0u, 0x01000000u, selected)
             | select(0u, 0x02000000u, locked)
+            | select(0u, 0x04000000u, pointMode)
     ));
     if (sizeCulled || contributionCulled || occluded) {
         let tail = atomicAdd(&splatCounter[1], 1u);

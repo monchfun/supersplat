@@ -210,6 +210,7 @@ const registerDocEvents = (scene: Scene, events: Events) => {
             events.invoke('docDeserialize.poseSets', document.poseSets, document.camera?.fov);
             events.invoke('docDeserialize.cameraViews', document.cameraViews ?? []);
             events.invoke('docDeserialize.view', document.view);
+            events.invoke('docDeserialize.pointCloud', document.pointCloud);
             events.invoke('docDeserialize.annotations', document.annotations ?? []);
             events.invoke('imageOverlay.deserialize', document.imageOverlay);
             scene.camera.docDeserialize(document.camera);
@@ -322,6 +323,7 @@ const registerDocEvents = (scene: Scene, events: Events) => {
                 version: 1,
                 camera: scene.camera.docSerialize(),
                 view: events.invoke('docSerialize.view'),
+                pointCloud: events.invoke('pointCloud.settings'),
                 annotations: events.invoke('docSerialize.annotations'),
                 imageOverlay: events.invoke('imageOverlay.serialize'),
                 poseSets: events.invoke('docSerialize.poseSets'),
