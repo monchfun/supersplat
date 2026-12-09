@@ -155,6 +155,31 @@ const pointCloudChecks = {
         assert.deepEqual(events.invoke('track.keys'), [7]);
     },
 
+    'point display controls update the active key at the playhead'() {
+        const events = new Events();
+        registerTimelineEvents(events);
+        registerPointCloudEvents(events);
+        registerTrackManagerEvents(events);
+        events.function('camera.animTrack', () => ({ keys: [] }));
+        events.fire('track.setActive', 'pointCloud');
+        events.fire('track.addKey', 0);
+        events.fire('pointCloud.set', { enabled: true, size: 7, opacity: 0.4, color: 'height', heightAxis: 'z' });
+        assert.deepEqual(events.invoke('pointCloud.settings'), {
+            enabled: true, size: 7, opacity: 0.4, color: 'height', heightAxis: 'z'
+        });
+        events.fire('timeline.setFrame', 10);
+        assert.equal(events.invoke('pointCloud.settings').enabled, true);
+        assert.equal(events.invoke('pointCloud.settings').size, 7);
+        events.fire('pointCloud.set', { enabled: false, size: 3 });
+        events.fire('track.addKey');
+        events.fire('timeline.setFrame', 5);
+        assert.equal(events.invoke('pointCloud.settings').enabled, true);
+        assert.equal(events.invoke('pointCloud.settings').size, 5);
+        events.fire('timeline.setFrame', 10);
+        assert.equal(events.invoke('pointCloud.settings').enabled, false);
+        assert.equal(events.invoke('pointCloud.settings').size, 3);
+    },
+
     'point display scene round trip restores animation at the saved playhead and clears keys'() {
         const events = new Events();
         registerTimelineEvents(events);

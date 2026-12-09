@@ -112,7 +112,18 @@ const registerPointCloudEvents = (events: Events) => {
     events.function('pointCloud.dirty', () => JSON.stringify(serialize()) !== saved);
     events.on('pointCloud.set', (value: Partial<PointCloudSettings>) => {
         base = normalizePointCloudSettings({ ...settings, ...value });
+        // Editing a point-cloud control while the point-cloud track is active
+        // updates the key at the playhead. This keeps the visible control and
+        // the authored key in sync instead of letting evaluation overwrite it.
+        const activeTrack = events.functions.has('track.active') ? events.invoke('track.active') : null;
+        const frame = events.invoke('timeline.frame');
+        const key = activeTrack === 'pointCloud' ? keys.find((entry) => entry.frame === frame) : null;
+        if (key) {
+            key.settings = { ...base };
+            keys = normalizeKeys(keys);
+        }
         update(base);
+        if (key) events.fire('track.keyUpdated', frame);
     });
     events.on('timeline.frame', evaluate);
     events.on('timeline.time', evaluate);
