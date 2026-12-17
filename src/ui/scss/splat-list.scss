@@ -112,10 +112,13 @@
 }
 
 .virtual-camera-list-delete {
-    flex: 0 0 24px;
-    width: 24px;
-    height: 24px;
+    flex-grow: 0;
+    flex-shrink: 0;
+    box-sizing: content-box;
     padding: 4px;
+    width: 16px;
+    height: 16px;
+    line-height: 16px;
     color: $text-secondary;
     cursor: pointer;
 

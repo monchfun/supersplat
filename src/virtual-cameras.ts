@@ -60,12 +60,7 @@ const normalizeFrustumSize = (camera: Partial<VirtualCameraData>): [number, numb
     if (size?.length === 3 && size.every((value) => Number.isFinite(value) && value > 0)) {
         return [size[0], size[1], size[2]];
     }
-    const distance = Number.isFinite(camera.distance) && camera.distance > 0 ? camera.distance : 1;
-    const legacyScale = (camera as { frustumScale?: number }).frustumScale;
-    const depth = distance * (Number.isFinite(legacyScale) && legacyScale > 0 ? legacyScale : 1);
-    const fov = Number.isFinite(camera.fov) ? camera.fov : 60;
-    const height = 2 * depth * Math.tan((fov * math.DEG_TO_RAD) / 2);
-    return [height, height, depth];
+    return [2, 2, 2];
 };
 
 const validCamera = (value: unknown): value is VirtualCameraData => {
@@ -328,8 +323,6 @@ class VirtualCameras implements Tool {
             )
         );
         const cameraNumber = this.nextId++;
-        const frustumHeight = 2 * distance * Math.tan((pose.fov * math.DEG_TO_RAD) / 2);
-        const frustumWidth = frustumHeight * Math.max(0.01, this.scene.camera.camera.aspectRatio);
         const camera: VirtualCameraData = {
             id: `camera-${cameraNumber}`,
             name: `Camera ${cameraNumber}`,
@@ -337,7 +330,7 @@ class VirtualCameras implements Tool {
             rotation: [rotation.x, rotation.y, rotation.z],
             fov: pose.fov,
             distance,
-            frustumSize: [frustumWidth, frustumHeight, distance]
+            frustumSize: [2, 2, 2]
         };
         this.recordEdit('addVirtualCamera', () => {
             this.cameras.push(camera);

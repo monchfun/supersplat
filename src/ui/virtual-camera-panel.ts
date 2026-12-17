@@ -52,7 +52,7 @@ class VirtualCameraPanel extends Container {
             dimensions: 3,
             precision: 2,
             placeholder: ['X', 'Y', 'Z'],
-            value: [1, 1, 1]
+            value: [2, 2, 2]
         });
         const saveView = new Button({ class: 'select-toolbar-button' });
         i18n.bindText(saveView, 'virtual-camera.add-view');

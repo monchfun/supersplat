@@ -5,7 +5,7 @@ import type { VirtualCameraData } from '../virtual-cameras';
 
 import { i18n } from './localization';
 import { PanelSection } from './panel-section';
-import cameraPanelSvg from './svg/camera-panel.svg';
+import cameraPanelSvg from './svg/camera-panel-header.svg';
 import deleteSvg from './svg/delete.svg';
 import type { Tooltips } from './tooltips';
 
