@@ -78,3 +78,53 @@
         }
     }
 }
+
+.virtual-camera-list {
+    padding: 2px 0;
+}
+
+.virtual-camera-list-item {
+    display: flex;
+    align-items: center;
+    min-height: 28px;
+    padding: 2px;
+
+    &:hover {
+        background-color: $bcg-darker;
+        cursor: pointer;
+    }
+
+    &.selected {
+        background-color: $bcg-darker;
+
+        .virtual-camera-list-name {
+            color: $text-primary;
+        }
+    }
+}
+
+.virtual-camera-list-name {
+    flex: 1 1 auto;
+    overflow: hidden;
+    padding-left: 4px;
+    text-overflow: ellipsis;
+    white-space: nowrap;
+}
+
+.virtual-camera-list-delete {
+    flex: 0 0 24px;
+    width: 24px;
+    height: 24px;
+    padding: 4px;
+    color: $text-secondary;
+    cursor: pointer;
+
+    &:hover {
+        color: $text-primary;
+    }
+}
+
+.virtual-camera-list-empty {
+    padding: 6px;
+    color: $text-secondary;
+}

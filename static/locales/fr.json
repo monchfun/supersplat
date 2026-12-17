@@ -457,6 +457,9 @@
     "virtual-camera.rotation": "Rotation",
     "virtual-camera.translate": "Déplacer",
     "virtual-camera.rotate": "Tourner",
-    "virtual-camera.frustum-size": "Taille du frustum",
-    "virtual-camera.save-view": "Enregistrer la vue"
+    "virtual-camera.frustum-size": "Taille du frustum (X largeur, Y hauteur, Z profondeur)",
+    "panel.scene.cameras": "Caméras",
+    "virtual-camera.list-empty": "Aucune vue enregistrée",
+    "virtual-camera.add-view": "Ajouter une vue",
+    "virtual-camera.delete": "Supprimer la caméra"
 }

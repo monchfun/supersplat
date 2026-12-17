@@ -457,6 +457,9 @@
     "virtual-camera.rotation": "回転",
     "virtual-camera.translate": "移動",
     "virtual-camera.rotate": "回転",
-    "virtual-camera.frustum-size": "視錐台サイズ",
-    "virtual-camera.save-view": "現在の視点を保存"
+    "virtual-camera.frustum-size": "視錐台サイズ（X幅、Y高さ、Z奥行き）",
+    "panel.scene.cameras": "カメラ",
+    "virtual-camera.list-empty": "保存した視点はありません",
+    "virtual-camera.add-view": "視点を追加",
+    "virtual-camera.delete": "カメラを削除"
 }

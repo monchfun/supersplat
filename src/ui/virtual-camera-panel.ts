@@ -1,4 +1,4 @@
-import { Button, Container, Label, NumericInput, VectorInput } from '@playcanvas/pcui';
+import { Button, Container, Label, VectorInput } from '@playcanvas/pcui';
 
 import type { Events } from '../events';
 
@@ -45,23 +45,23 @@ class VirtualCameraPanel extends Container {
             placeholder: ['X', 'Y', 'Z'],
             value: [0, 0, 0]
         });
-        const frustumScaleLabel = new Label({ class: 'select-toolbar-label' });
-        i18n.bindText(frustumScaleLabel, 'virtual-camera.frustum-size');
-        const frustumScale = new NumericInput({
-            class: 'virtual-camera-frustum-size',
-            min: 0.1,
-            max: 10,
-            precision: 1,
-            value: 1
+        const frustumSizeLabel = new Label({ class: 'select-toolbar-label' });
+        i18n.bindText(frustumSizeLabel, 'virtual-camera.frustum-size');
+        const frustumSize = new VectorInput({
+            class: 'select-toolbar-vector',
+            dimensions: 3,
+            precision: 2,
+            placeholder: ['X', 'Y', 'Z'],
+            value: [1, 1, 1]
         });
         const saveView = new Button({ class: 'select-toolbar-button' });
-        i18n.bindText(saveView, 'virtual-camera.save-view');
+        i18n.bindText(saveView, 'virtual-camera.add-view');
         this.append(positionLabel);
         this.append(position);
         this.append(rotationLabel);
         this.append(rotation);
-        this.append(frustumScaleLabel);
-        this.append(frustumScale);
+        this.append(frustumSizeLabel);
+        this.append(frustumSize);
         this.append(saveView);
 
         let updating = false;
@@ -74,10 +74,10 @@ class VirtualCameraPanel extends Container {
             if (selected) {
                 position.value = [...selected.position];
                 rotation.value = [...selected.rotation];
-                frustumScale.value = selected.frustumScale;
+                frustumSize.value = [...selected.frustumSize];
             }
             position.enabled = rotation.enabled = !!selected;
-            frustumScale.enabled = !!selected;
+            frustumSize.enabled = !!selected;
             positionLabel.hidden = position.hidden = mode !== 'translate';
             rotationLabel.hidden = rotation.hidden = mode !== 'rotate';
             translate.class[mode === 'translate' ? 'add' : 'remove']('active');
@@ -103,9 +103,9 @@ class VirtualCameraPanel extends Container {
                 events.fire('virtualCameras.update', { rotation: value });
             }
         });
-        frustumScale.on('change', (value: number) => {
-            if (!updating && Number.isFinite(value)) {
-                events.fire('virtualCameras.update', { frustumScale: value });
+        frustumSize.on('change', (value: number[]) => {
+            if (!updating && value.length === 3 && value.every((size) => Number.isFinite(size) && size > 0)) {
+                events.fire('virtualCameras.update', { frustumSize: value });
             }
         });
         saveView.on('click', () => events.fire('virtualCameras.captureView'));

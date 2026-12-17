@@ -1,5 +1,5 @@
 import type { Container } from '@playcanvas/pcui';
-import { CameraGizmo, Color, Entity, Quat, RotateGizmo, TranslateGizmo, Vec3 } from 'playcanvas';
+import { ASPECT_MANUAL, CameraGizmo, Color, Entity, Quat, RotateGizmo, TranslateGizmo, Vec3, math } from 'playcanvas';
 
 import type { Events } from './events';
 import type { Scene } from './scene';
@@ -14,10 +14,10 @@ type VirtualCameraData = {
     rotation: [number, number, number];
     fov: number;
     distance: number;
-    frustumScale: number;
+    frustumSize: [number, number, number];
 };
 
-type VirtualCameraUpdate = Partial<Pick<VirtualCameraData, 'position' | 'rotation' | 'fov' | 'frustumScale'>>;
+type VirtualCameraUpdate = Partial<Pick<VirtualCameraData, 'position' | 'rotation' | 'fov' | 'frustumSize'>>;
 type CameraSnapshot = { cameras: VirtualCameraData[]; selectedId: string | null };
 
 class VirtualCameraEditOp {
@@ -52,8 +52,21 @@ const cloneCameras = (cameras: VirtualCameraData[]): VirtualCameraData[] =>
         ...camera,
         position: [...camera.position],
         rotation: [...camera.rotation],
-        frustumScale: Number.isFinite(camera.frustumScale) ? camera.frustumScale : 1
+        frustumSize: normalizeFrustumSize(camera)
     }));
+
+const normalizeFrustumSize = (camera: Partial<VirtualCameraData>): [number, number, number] => {
+    const size = camera.frustumSize as number[] | undefined;
+    if (size?.length === 3 && size.every((value) => Number.isFinite(value) && value > 0)) {
+        return [size[0], size[1], size[2]];
+    }
+    const distance = Number.isFinite(camera.distance) && camera.distance > 0 ? camera.distance : 1;
+    const legacyScale = (camera as { frustumScale?: number }).frustumScale;
+    const depth = distance * (Number.isFinite(legacyScale) && legacyScale > 0 ? legacyScale : 1);
+    const fov = Number.isFinite(camera.fov) ? camera.fov : 60;
+    const height = 2 * depth * Math.tan((fov * math.DEG_TO_RAD) / 2);
+    return [height, height, depth];
+};
 
 const validCamera = (value: unknown): value is VirtualCameraData => {
     if (!value || typeof value !== 'object') return false;
@@ -72,7 +85,13 @@ const validCamera = (value: unknown): value is VirtualCameraData => {
         camera.fov < 180 &&
         Number.isFinite(camera.distance) &&
         camera.distance > 0 &&
-        (camera.frustumScale === undefined || (Number.isFinite(camera.frustumScale) && camera.frustumScale > 0))
+        ((camera.frustumSize as number[] | undefined) === undefined ||
+            (Array.isArray(camera.frustumSize) &&
+                camera.frustumSize.length === 3 &&
+                camera.frustumSize.every((size) => Number.isFinite(size) && size > 0))) &&
+        ((camera as { frustumScale?: number }).frustumScale === undefined ||
+            (Number.isFinite((camera as { frustumScale?: number }).frustumScale) &&
+                (camera as { frustumScale: number }).frustumScale > 0))
     );
 };
 
@@ -155,7 +174,9 @@ class VirtualCameras implements Tool {
         events.function('virtualCameras.dirty', () => JSON.stringify(this.cameras) !== this.saved);
         events.function('virtualCameras.focusSelected', () => this.focusSelected());
         events.on('virtualCameras.update', (update: VirtualCameraUpdate) => this.updateSelected(update));
-        events.on('virtualCameras.captureView', () => this.captureCurrentView());
+        events.on('virtualCameras.captureView', () => this.add());
+        events.on('virtualCameras.select', (id: string) => this.select(id));
+        events.on('virtualCameras.delete', (id: string) => this.delete(id));
         events.on('virtualCameras.setMode', (mode: 'translate' | 'rotate') => this.setMode(mode));
         events.function('docDeserialize.virtualCameras', (value: unknown[] = []) => this.deserialize(value));
         events.on('doc.saved', () => {
@@ -175,7 +196,7 @@ class VirtualCameras implements Tool {
         }
         this.active = true;
         if (this.cameras.length === 0) this.add();
-        else this.select(this.cameras[0].id);
+        else if (!this.selectedCamera()) this.select(this.cameras[0].id);
         this.toolbar.hidden = false;
         this.syncEntity();
         this.events.fire('virtualCameras.toolActivated');
@@ -256,9 +277,13 @@ class VirtualCameras implements Tool {
         if (!camera || !this.active) return;
         this.entity.setPosition(camera.position[0], camera.position[1], camera.position[2]);
         this.entity.setLocalEulerAngles(camera.rotation[0], camera.rotation[1], camera.rotation[2]);
-        this.entity.camera.fov = camera.fov;
-        this.entity.camera.nearClip = Math.min(0.1, camera.distance * 0.01);
-        this.entity.camera.farClip = camera.distance * camera.frustumScale;
+        const [width, height, depth] = camera.frustumSize;
+        this.entity.camera.horizontalFov = true;
+        this.entity.camera.aspectRatioMode = ASPECT_MANUAL;
+        this.entity.camera.aspectRatio = width / height;
+        this.entity.camera.fov = 2 * Math.atan(width / (2 * depth)) * math.RAD_TO_DEG;
+        this.entity.camera.nearClip = Math.min(0.1, depth * 0.01);
+        this.entity.camera.farClip = depth;
         this.cameraGizmo.detach();
         this.cameraGizmo.attach([this.entity]);
         (this.mode === 'translate' ? this.translate : this.rotate).attach([this.entity]);
@@ -303,6 +328,8 @@ class VirtualCameras implements Tool {
             )
         );
         const cameraNumber = this.nextId++;
+        const frustumHeight = 2 * distance * Math.tan((pose.fov * math.DEG_TO_RAD) / 2);
+        const frustumWidth = frustumHeight * Math.max(0.01, this.scene.camera.camera.aspectRatio);
         const camera: VirtualCameraData = {
             id: `camera-${cameraNumber}`,
             name: `Camera ${cameraNumber}`,
@@ -310,7 +337,7 @@ class VirtualCameras implements Tool {
             rotation: [rotation.x, rotation.y, rotation.z],
             fov: pose.fov,
             distance,
-            frustumScale: 1
+            frustumSize: [frustumWidth, frustumHeight, distance]
         };
         this.recordEdit('addVirtualCamera', () => {
             this.cameras.push(camera);
@@ -325,28 +352,26 @@ class VirtualCameras implements Tool {
             if (update.position?.every(Number.isFinite)) camera.position = [...update.position];
             if (update.rotation?.every(Number.isFinite)) camera.rotation = [...update.rotation];
             if (Number.isFinite(update.fov)) camera.fov = Math.max(1, Math.min(179, update.fov));
-            if (Number.isFinite(update.frustumScale)) {
-                camera.frustumScale = Math.max(0.1, Math.min(10, update.frustumScale));
+            if (update.frustumSize?.length === 3 && update.frustumSize.every(Number.isFinite)) {
+                camera.frustumSize = update.frustumSize.map((size) => Math.max(0.01, Math.min(1e6, size))) as [
+                    number,
+                    number,
+                    number
+                ];
             }
         });
     }
 
-    private captureCurrentView() {
-        const camera = this.selectedCamera();
-        if (!camera) return;
-        const pose = this.events.invoke('camera.getPose');
-        const rotation = pose.rotation;
-        const distance = Math.hypot(
-            pose.target.x - pose.position.x,
-            pose.target.y - pose.position.y,
-            pose.target.z - pose.position.z
-        );
-        this.recordEdit('saveVirtualCameraView', () => {
-            camera.position = [pose.position.x, pose.position.y, pose.position.z];
-            camera.rotation = [rotation.x, rotation.y, rotation.z];
-            camera.fov = pose.fov;
-            camera.distance = Math.max(0.01, distance);
+    private delete(id: string) {
+        const index = this.cameras.findIndex((camera) => camera.id === id);
+        if (index < 0) return;
+        this.recordEdit('deleteVirtualCamera', () => {
+            this.cameras.splice(index, 1);
+            if (this.selectedId === id) {
+                this.selectedId = this.cameras[Math.min(index, this.cameras.length - 1)]?.id ?? null;
+            }
         });
+        if (this.active && this.cameras.length === 0) this.events.fire('tool.deactivate');
     }
 
     private setMode(mode: 'translate' | 'rotate') {
@@ -371,7 +396,7 @@ class VirtualCameras implements Tool {
     }
 
     private deserialize(value: unknown[]) {
-        const cameras = Array.isArray(value) ? value.filter(validCamera).slice(0, 1) : [];
+        const cameras = Array.isArray(value) ? value.filter(validCamera) : [];
         this.cameras = cloneCameras(cameras);
         this.nextId = this.cameras.reduce((next, camera) => {
             const match = /^camera-(\d+)$/.exec(camera.id);

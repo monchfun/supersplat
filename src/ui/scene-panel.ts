@@ -11,6 +11,7 @@ import sceneNewSvg from './svg/new.svg';
 import soloSvg from './svg/solo.svg';
 import type { Tooltips } from './tooltips';
 import { Transform } from './transform';
+import { VirtualCameraList } from './virtual-camera-list';
 
 const createSvg = (svgString: string) => {
     const decodedStr = decodeURIComponent(svgString.substring('data:image/svg+xml,'.length));
@@ -100,6 +101,7 @@ class ScenePanel extends Container {
 
         this.append(sceneHeader);
         this.append(splatListContainer);
+        this.append(new VirtualCameraList(events, tooltips));
         this.append(new Transform(events, clipboardMenu));
         this.append(new ColorPanel(events, clipboardMenu));
     }

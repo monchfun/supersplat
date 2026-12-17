@@ -457,6 +457,9 @@
     "virtual-camera.rotation": "Rotation",
     "virtual-camera.translate": "Verschieben",
     "virtual-camera.rotate": "Drehen",
-    "virtual-camera.frustum-size": "Frustumgröße",
-    "virtual-camera.save-view": "Ansicht speichern"
+    "virtual-camera.frustum-size": "Frustumgröße (X Breite, Y Höhe, Z Tiefe)",
+    "panel.scene.cameras": "Kameras",
+    "virtual-camera.list-empty": "Keine gespeicherten Ansichten",
+    "virtual-camera.add-view": "Ansicht hinzufügen",
+    "virtual-camera.delete": "Kamera löschen"
 }
