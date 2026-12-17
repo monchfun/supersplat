@@ -456,5 +456,7 @@
     "virtual-camera.position": "位置",
     "virtual-camera.rotation": "旋转",
     "virtual-camera.translate": "移动",
-    "virtual-camera.rotate": "旋转"
+    "virtual-camera.rotate": "旋转",
+    "virtual-camera.frustum-size": "视锥大小",
+    "virtual-camera.save-view": "保存当前视角"
 }

@@ -456,5 +456,7 @@
     "virtual-camera.position": "위치",
     "virtual-camera.rotation": "회전",
     "virtual-camera.translate": "이동",
-    "virtual-camera.rotate": "회전"
+    "virtual-camera.rotate": "회전",
+    "virtual-camera.frustum-size": "절두체 크기",
+    "virtual-camera.save-view": "현재 시점 저장"
 }

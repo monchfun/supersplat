@@ -456,5 +456,7 @@
     "virtual-camera.position": "Положение",
     "virtual-camera.rotation": "Поворот",
     "virtual-camera.translate": "Переместить",
-    "virtual-camera.rotate": "Повернуть"
+    "virtual-camera.rotate": "Повернуть",
+    "virtual-camera.frustum-size": "Размер усечённой пирамиды",
+    "virtual-camera.save-view": "Сохранить вид"
 }

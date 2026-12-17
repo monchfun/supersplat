@@ -14,9 +14,10 @@ type VirtualCameraData = {
     rotation: [number, number, number];
     fov: number;
     distance: number;
+    frustumScale: number;
 };
 
-type VirtualCameraUpdate = Partial<Pick<VirtualCameraData, 'position' | 'rotation' | 'fov'>>;
+type VirtualCameraUpdate = Partial<Pick<VirtualCameraData, 'position' | 'rotation' | 'fov' | 'frustumScale'>>;
 type CameraSnapshot = { cameras: VirtualCameraData[]; selectedId: string | null };
 
 class VirtualCameraEditOp {
@@ -50,7 +51,8 @@ const cloneCameras = (cameras: VirtualCameraData[]): VirtualCameraData[] =>
     cameras.map((camera) => ({
         ...camera,
         position: [...camera.position],
-        rotation: [...camera.rotation]
+        rotation: [...camera.rotation],
+        frustumScale: Number.isFinite(camera.frustumScale) ? camera.frustumScale : 1
     }));
 
 const validCamera = (value: unknown): value is VirtualCameraData => {
@@ -69,7 +71,8 @@ const validCamera = (value: unknown): value is VirtualCameraData => {
         camera.fov > 0 &&
         camera.fov < 180 &&
         Number.isFinite(camera.distance) &&
-        camera.distance > 0
+        camera.distance > 0 &&
+        (camera.frustumScale === undefined || (Number.isFinite(camera.frustumScale) && camera.frustumScale > 0))
     );
 };
 
@@ -152,6 +155,7 @@ class VirtualCameras implements Tool {
         events.function('virtualCameras.dirty', () => JSON.stringify(this.cameras) !== this.saved);
         events.function('virtualCameras.focusSelected', () => this.focusSelected());
         events.on('virtualCameras.update', (update: VirtualCameraUpdate) => this.updateSelected(update));
+        events.on('virtualCameras.captureView', () => this.captureCurrentView());
         events.on('virtualCameras.setMode', (mode: 'translate' | 'rotate') => this.setMode(mode));
         events.function('docDeserialize.virtualCameras', (value: unknown[] = []) => this.deserialize(value));
         events.on('doc.saved', () => {
@@ -254,7 +258,7 @@ class VirtualCameras implements Tool {
         this.entity.setLocalEulerAngles(camera.rotation[0], camera.rotation[1], camera.rotation[2]);
         this.entity.camera.fov = camera.fov;
         this.entity.camera.nearClip = Math.min(0.1, camera.distance * 0.01);
-        this.entity.camera.farClip = camera.distance;
+        this.entity.camera.farClip = camera.distance * camera.frustumScale;
         this.cameraGizmo.detach();
         this.cameraGizmo.attach([this.entity]);
         (this.mode === 'translate' ? this.translate : this.rotate).attach([this.entity]);
@@ -305,7 +309,8 @@ class VirtualCameras implements Tool {
             position: [pose.position.x, pose.position.y, pose.position.z],
             rotation: [rotation.x, rotation.y, rotation.z],
             fov: pose.fov,
-            distance
+            distance,
+            frustumScale: 1
         };
         this.recordEdit('addVirtualCamera', () => {
             this.cameras.push(camera);
@@ -320,6 +325,27 @@ class VirtualCameras implements Tool {
             if (update.position?.every(Number.isFinite)) camera.position = [...update.position];
             if (update.rotation?.every(Number.isFinite)) camera.rotation = [...update.rotation];
             if (Number.isFinite(update.fov)) camera.fov = Math.max(1, Math.min(179, update.fov));
+            if (Number.isFinite(update.frustumScale)) {
+                camera.frustumScale = Math.max(0.1, Math.min(10, update.frustumScale));
+            }
+        });
+    }
+
+    private captureCurrentView() {
+        const camera = this.selectedCamera();
+        if (!camera) return;
+        const pose = this.events.invoke('camera.getPose');
+        const rotation = pose.rotation;
+        const distance = Math.hypot(
+            pose.target.x - pose.position.x,
+            pose.target.y - pose.position.y,
+            pose.target.z - pose.position.z
+        );
+        this.recordEdit('saveVirtualCameraView', () => {
+            camera.position = [pose.position.x, pose.position.y, pose.position.z];
+            camera.rotation = [rotation.x, rotation.y, rotation.z];
+            camera.fov = pose.fov;
+            camera.distance = Math.max(0.01, distance);
         });
     }
 

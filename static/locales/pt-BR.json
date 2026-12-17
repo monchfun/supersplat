@@ -456,5 +456,7 @@
     "virtual-camera.position": "Posição",
     "virtual-camera.rotation": "Rotação",
     "virtual-camera.translate": "Mover",
-    "virtual-camera.rotate": "Girar"
+    "virtual-camera.rotate": "Girar",
+    "virtual-camera.frustum-size": "Tamanho do frustum",
+    "virtual-camera.save-view": "Salvar vista"
 }

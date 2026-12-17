@@ -456,5 +456,7 @@
     "virtual-camera.position": "位置",
     "virtual-camera.rotation": "回転",
     "virtual-camera.translate": "移動",
-    "virtual-camera.rotate": "回転"
+    "virtual-camera.rotate": "回転",
+    "virtual-camera.frustum-size": "視錐台サイズ",
+    "virtual-camera.save-view": "現在の視点を保存"
 }
