@@ -451,16 +451,10 @@
     "panel.point-cloud.height-axis": "Height axis",
     "timeline.track": "Animation track",
     "mode-toolbar.point-cloud.tooltip": "Point cloud display\nClick to toggle. Hold to adjust size, opacity and color.",
-    "tooltip.bottom-toolbar.virtual-camera": "Haz clic para guardar la vista actual. Mantén pulsado para editar cámaras.",
+    "tooltip.bottom-toolbar.virtual-camera": "Haz clic para activar o salir de la herramienta de cámara. Pulsa F para ver desde la cámara.",
     "timeline.track.camera": "Camera",
-    "virtual-camera.title": "Cámara virtual",
-    "virtual-camera.select": "Cámara",
-    "virtual-camera.none": "Sin cámara",
     "virtual-camera.position": "Posición",
     "virtual-camera.rotation": "Rotación",
-    "virtual-camera.fov": "Campo de visión",
     "virtual-camera.translate": "Mover",
-    "virtual-camera.rotate": "Girar",
-    "virtual-camera.focus": "Enfocar vista",
-    "virtual-camera.delete": "Eliminar"
+    "virtual-camera.rotate": "Girar"
 }

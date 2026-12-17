@@ -451,16 +451,10 @@
     "panel.point-cloud.height-axis": "高度轴",
     "timeline.track": "动画轨道",
     "mode-toolbar.point-cloud.tooltip": "点云显示\n点击切换，长按调整点大小、不透明度和颜色",
-    "tooltip.bottom-toolbar.virtual-camera": "点击保存当前视角，长按可编辑已保存摄像机。",
+    "tooltip.bottom-toolbar.virtual-camera": "点击添加并进入摄像机工具，再次点击退出。按 F 聚焦摄像机视角。",
     "timeline.track.camera": "相机",
-    "virtual-camera.title": "虚拟摄像机",
-    "virtual-camera.select": "摄像机",
-    "virtual-camera.none": "无摄像机",
     "virtual-camera.position": "位置",
     "virtual-camera.rotation": "旋转",
-    "virtual-camera.fov": "视野角度",
     "virtual-camera.translate": "移动",
-    "virtual-camera.rotate": "旋转",
-    "virtual-camera.focus": "切换到该视角",
-    "virtual-camera.delete": "删除"
+    "virtual-camera.rotate": "旋转"
 }

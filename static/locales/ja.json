@@ -451,16 +451,10 @@
     "panel.point-cloud.height-axis": "Height axis",
     "timeline.track": "Animation track",
     "mode-toolbar.point-cloud.tooltip": "Point cloud display\nClick to toggle. Hold to adjust size, opacity and color.",
-    "tooltip.bottom-toolbar.virtual-camera": "クリックで現在の視点を保存、長押しでカメラを編集。",
+    "tooltip.bottom-toolbar.virtual-camera": "クリックでカメラツールを開始または終了。Fキーでカメラ視点に切り替えます。",
     "timeline.track.camera": "Camera",
-    "virtual-camera.title": "仮想カメラ",
-    "virtual-camera.select": "カメラ",
-    "virtual-camera.none": "カメラなし",
     "virtual-camera.position": "位置",
     "virtual-camera.rotation": "回転",
-    "virtual-camera.fov": "視野角",
     "virtual-camera.translate": "移動",
-    "virtual-camera.rotate": "回転",
-    "virtual-camera.focus": "この視点に切り替え",
-    "virtual-camera.delete": "削除"
+    "virtual-camera.rotate": "回転"
 }

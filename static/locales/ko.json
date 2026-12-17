@@ -451,16 +451,10 @@
     "panel.point-cloud.height-axis": "Height axis",
     "timeline.track": "Animation track",
     "mode-toolbar.point-cloud.tooltip": "Point cloud display\nClick to toggle. Hold to adjust size, opacity and color.",
-    "tooltip.bottom-toolbar.virtual-camera": "클릭하면 현재 시점을 저장하고 길게 누르면 카메라를 편집합니다.",
+    "tooltip.bottom-toolbar.virtual-camera": "클릭하여 카메라 도구를 시작하거나 종료합니다. F 키를 눌러 카메라 시점으로 전환합니다.",
     "timeline.track.camera": "Camera",
-    "virtual-camera.title": "가상 카메라",
-    "virtual-camera.select": "카메라",
-    "virtual-camera.none": "카메라 없음",
     "virtual-camera.position": "위치",
     "virtual-camera.rotation": "회전",
-    "virtual-camera.fov": "시야각",
     "virtual-camera.translate": "이동",
-    "virtual-camera.rotate": "회전",
-    "virtual-camera.focus": "이 시점으로 이동",
-    "virtual-camera.delete": "삭제"
+    "virtual-camera.rotate": "회전"
 }

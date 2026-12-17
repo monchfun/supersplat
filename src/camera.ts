@@ -330,36 +330,6 @@ class Camera extends Element {
         this.ortho = false;
     }
 
-    // Rotate in place by moving the orbit pivot, not the camera.
-    setViewAngles(pitch: number, yaw: number) {
-        if (!Number.isFinite(pitch) || !Number.isFinite(yaw)) return;
-
-        const distance = (this.distance * this.sceneRadius) / this.fovFactor;
-        Camera.calcForwardVec(forwardVec, this.azim, this.elevation);
-        const position = this.focalPoint.add(forwardVec.mulScalar(distance));
-
-        this.setAzimElev(yaw, pitch, 0);
-        Camera.calcForwardVec(forwardVec, this.azim, this.elevation);
-        this.setFocalPoint(position.sub(forwardVec.mulScalar(distance)), 0);
-    }
-
-    // Translate the camera and its orbit pivot together, retaining the heading.
-    setViewPosition(position: Vec3) {
-        const distance = (this.distance * this.sceneRadius) / this.fovFactor;
-        Camera.calcForwardVec(forwardVec, this.azim, this.elevation);
-        this.setFocalPoint(forwardVec.mulScalar(-distance).add(position), 0);
-    }
-
-    setViewRotation(rotation: Vec3) {
-        const distance = (this.distance * this.sceneRadius) / this.fovFactor;
-        Camera.calcForwardVec(forwardVec, this.azim, this.elevation);
-        const position = this.focalPoint.add(forwardVec.mulScalar(distance));
-        this.setAzimElev(rotation.y, rotation.x, 0);
-        this.roll = rotation.z;
-        Camera.calcForwardVec(forwardVec, this.azim, this.elevation);
-        this.setFocalPoint(position.sub(forwardVec.mulScalar(distance)), 0);
-    }
-
     get viewRotation() {
         return new Vec3(this.elevation, this.azim, this.roll);
     }

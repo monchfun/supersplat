@@ -350,7 +350,9 @@ const registerEditorEvents = (events: Events, editHistory: EditHistory, scene: S
     events.on('camera.focus', () => {
         events.fire('camera.setControlMode', 'orbit');
 
-        if (events.invoke('virtualCameras.focusSelected')) return;
+        if (events.invoke('tool.active') === 'virtualCamera' && events.invoke('virtualCameras.focusSelected')) {
+            return;
+        }
 
         // the active tool's focus target (e.g. orient points) takes precedence
         const toolFocus: { position: Vec3; radius: number } | null = events.invoke('tool.focus');
@@ -954,7 +956,7 @@ const registerEditorEvents = (events: Events, editHistory: EditHistory, scene: S
 
     events.on('select.delete', () => {
         // Don't delete gaussians when a point-placing tool is active (backspace deletes its points instead)
-        if (['measure', 'orient'].includes(events.invoke('tool.active'))) {
+        if (['measure', 'orient', 'virtualCamera'].includes(events.invoke('tool.active'))) {
             return;
         }
         // Don't delete gaussians while a polygon selection is in progress (backspace removes the last point instead)

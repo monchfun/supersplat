@@ -161,7 +161,6 @@ const main = async () => {
 
     // construct the manager
     const scene = new Scene(events, sceneConfig, editorUI.canvas, graphicsDevice, commandQueue);
-    new VirtualCameras(events, scene);
 
     new ImageOverlay(events, editorUI.canvasContainer.dom, editorUI.overlayContainer.dom);
 
@@ -256,6 +255,10 @@ const main = async () => {
 
     // tool manager
     const toolManager = new ToolManager(events);
+    toolManager.register(
+        'virtualCamera',
+        new VirtualCameras(events, scene, editorUI.canvasContainer, editorUI.tooltips)
+    );
     toolManager.register('rectSelection', new RectSelection(events, editorUI.toolsContainer.dom));
     toolManager.register('brushSelection', new BrushSelection(events, editorUI.toolsContainer.dom, mask));
     toolManager.register('sphereBrushSelection', new SphereBrushSelection(events, editorUI.toolsContainer.dom, mask));

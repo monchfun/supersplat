@@ -2,7 +2,7 @@ import type { Vec3 } from 'playcanvas';
 
 import type { Events } from '../events';
 
-interface Tool {
+export interface Tool {
     activate: () => void;
     deactivate: () => void;
     // optional: handle a transform-mode request (1/2/3 shortcuts) while this
