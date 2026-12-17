@@ -326,7 +326,7 @@ class TimelinePanel extends Container {
         const track = new SelectInput({ value: 'camera', options: [] });
         i18n.onChange(() => track.dom.setAttribute('aria-label', i18n.t('timeline.track')), track);
         i18n.bindOptions(track, () => [
-            { v: 'camera', t: i18n.t('panel.scene.camera') },
+            { v: 'camera', t: i18n.t('timeline.track.camera') },
             { v: 'pointCloud', t: i18n.t('panel.point-cloud') }
         ]);
         track.on('change', (value: string) => events.fire('track.setActive', value));
@@ -563,42 +563,6 @@ class TimelinePanel extends Container {
         events.on('track.keysCleared', () => {
             updateKeyButtonStates();
         });
-
-        // Camera controller events are emitted for pointer / wheel activity.
-        // Capture on release (not every move) so a camera drag creates or
-        // updates one key at the current playhead instead of flooding the track.
-        // Playback owns the camera, so never record while it is running.
-        let cameraInteraction = false;
-        let cameraInteractionMoved = false;
-        const onCameraController = (name: string) => {
-            if (events.invoke('timeline.playing') || events.invoke('track.active') === 'pointCloud') {
-                cameraInteraction = false;
-                cameraInteractionMoved = false;
-                return;
-            }
-            if (name === 'pointerdown') {
-                cameraInteraction = true;
-                cameraInteractionMoved = false;
-            } else if (name === 'pointermove') {
-                cameraInteractionMoved = true;
-            } else if (name === 'pointerup' || name === 'pointercancel') {
-                if (cameraInteraction && cameraInteractionMoved) {
-                    cameraInteraction = false;
-                    cameraInteractionMoved = false;
-                    events.fire('track.addKey');
-                } else {
-                    cameraInteraction = false;
-                    cameraInteractionMoved = false;
-                }
-            } else if (name === 'wheel') {
-                events.fire('track.addKey');
-            } else if (name === 'posechange' && !events.invoke('timeline.playing')) {
-                // Position/rotation/FOV edits from the camera UI are emitted
-                // after the camera has changed, so capture the final pose.
-                events.fire('track.addKey');
-            }
-        };
-        events.on('camera.controller', onCameraController);
 
         // tooltips
         const shortcutManager: ShortcutManager = events.invoke('shortcutManager');

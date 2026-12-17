@@ -201,83 +201,6 @@ body {
     bottom: 176px;
 }
 
-#camera-info-overlay {
-    position: absolute;
-    left: 12px;
-    bottom: 17px;
-    text-shadow: 1px 1px 4px black;
-    font-family: ui-monospace, Menlo, Consolas, monospace;
-
-    .camera-info-controls {
-        display: flex;
-        align-items: center;
-        gap: 5px;
-        margin-top: 4px;
-        color: $text-primary;
-        font-size: 11px;
-
-        input[type='range'] { width: 92px; }
-        select, button {
-            max-width: 110px;
-            color: $text-primary;
-            background: rgba(0, 0, 0, 0.55);
-            border: 1px solid rgba(255, 255, 255, 0.25);
-            border-radius: 3px;
-            font: inherit;
-        }
-        button { cursor: pointer; padding: 2px 5px; }
-    }
-
-
-    .camera-info-row {
-        display: flex;
-        flex-direction: row;
-        align-items: center;
-        padding: 1px 0;
-        font-family: inherit;
-    }
-
-    .camera-info-key {
-        margin: 0;
-        color: $clr-icon-hilight;
-        font-family: inherit;
-        font-weight: bold;
-        overflow: visible;
-    }
-
-    .camera-info-value {
-        margin: 0 0 0 8px;
-        color: $text-primary;
-        font-family: inherit;
-        font-variant-numeric: tabular-nums;
-        overflow: visible;
-        cursor: text;
-        user-select: text;
-        padding: 0 4px;
-        border-radius: 4px;
-        border: 1px solid transparent;
-        outline: none;
-        transition: background-color 0.15s ease;
-
-        &:hover {
-            background-color: rgba(0, 0, 0, 0.25);
-        }
-
-        &:focus {
-            border-color: $clr-hilight;
-            background-color: rgba(0, 0, 0, 0.25);
-        }
-
-        &.flash-ok {
-            background-color: rgba(120, 220, 140, 0.35);
-        }
-
-        &.flash-bad {
-            background-color: rgba(220, 100, 100, 0.45);
-        }
-    }
-}
-
 #view-cube-container {
     position: absolute;
     width: $view-cube-size;
@@ -302,7 +225,7 @@ body {
     flex-grow: 1;
 }
 
-#annotation-container {
+#overlay-container {
     position: absolute;
     width: 100%;
     height: 100%;

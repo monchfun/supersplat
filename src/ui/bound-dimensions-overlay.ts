@@ -47,9 +47,9 @@ const registerBoundDimensionsOverlay = (
     events: Events,
     scene: Scene,
     canvasContainer: Container,
-    annotationParent: HTMLElement
+    overlayParent: HTMLElement
 ) => {
-    const dimLabels = new DimensionLabels(scene, canvasContainer.dom, annotationParent, 'bound-dimensions-svg', 3);
+    const dimLabels = new DimensionLabels(scene, canvasContainer.dom, overlayParent, 'bound-dimensions-svg', 3);
     dimLabels.labels.forEach((label, i) => {
         label.classList.add(['bound-dim-x', 'bound-dim-y', 'bound-dim-z'][i]);
     });

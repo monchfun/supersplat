@@ -1,7 +1,6 @@
 import { WebPCodec, WorkerQueue } from '@playcanvas/splat-transform';
 import { Color, createGraphicsDevice } from 'playcanvas';
 
-import { Annotations } from './annotations';
 import { registerCameraPosesEvents } from './camera-poses';
 import { CommandQueue } from './command-queue';
 import { registerDocEvents } from './doc';
@@ -45,6 +44,7 @@ import { registerBoundDimensionsOverlay } from './ui/bound-dimensions-overlay';
 import { EditorUI } from './ui/editor';
 import { i18n } from './ui/localization';
 import { registerSelectCursor } from './ui/select-cursor';
+import { VirtualCameras } from './virtual-cameras';
 import { registerWebMCP } from './webmcp';
 
 declare global {
@@ -161,8 +161,9 @@ const main = async () => {
 
     // construct the manager
     const scene = new Scene(events, sceneConfig, editorUI.canvas, graphicsDevice, commandQueue);
+    new VirtualCameras(events, scene);
 
-    new ImageOverlay(events, editorUI.canvasContainer.dom, editorUI.annotationContainer.dom);
+    new ImageOverlay(events, editorUI.canvasContainer.dom, editorUI.overlayContainer.dom);
 
     // colors
     const bgClr = new Color();
@@ -253,18 +254,8 @@ const main = async () => {
         busy: false
     };
 
-    // persistent scene annotations
-    const annotationTool = new Annotations(
-        events,
-        scene,
-        editorUI.canvas,
-        editorUI.canvasContainer.dom,
-        editorUI.annotationContainer.dom
-    );
-
     // tool manager
     const toolManager = new ToolManager(events);
-    toolManager.register('annotation', annotationTool);
     toolManager.register('rectSelection', new RectSelection(events, editorUI.toolsContainer.dom));
     toolManager.register('brushSelection', new BrushSelection(events, editorUI.toolsContainer.dom, mask));
     toolManager.register('sphereBrushSelection', new SphereBrushSelection(events, editorUI.toolsContainer.dom, mask));
@@ -288,7 +279,7 @@ const main = async () => {
     toolManager.register('scale', new ScaleTool(events, scene));
     toolManager.register(
         'measure',
-        new MeasureTool(events, scene, editorUI.canvasContainer, editorUI.annotationContainer.dom)
+        new MeasureTool(events, scene, editorUI.canvasContainer, editorUI.overlayContainer.dom)
     );
     toolManager.register(
         'orient',
@@ -297,11 +288,11 @@ const main = async () => {
             scene,
             editorUI.toolsContainer.dom,
             editorUI.canvasContainer,
-            editorUI.annotationContainer.dom
+            editorUI.overlayContainer.dom
         )
     );
 
-    registerBoundDimensionsOverlay(events, scene, editorUI.canvasContainer, editorUI.annotationContainer.dom);
+    registerBoundDimensionsOverlay(events, scene, editorUI.canvasContainer, editorUI.overlayContainer.dom);
 
     editorUI.toolsContainer.dom.appendChild(maskCanvas);
 

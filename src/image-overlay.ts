@@ -19,13 +19,13 @@ class ImageOverlay {
     constructor(
         private events: Events,
         canvasContainer: HTMLElement,
-        annotationContainer: HTMLElement
+        overlayContainer: HTMLElement
     ) {
         this.layer.className = 'image-overlay-layer';
         this.image.className = 'image-overlay-image';
         this.image.alt = '';
         this.layer.appendChild(this.image);
-        canvasContainer.insertBefore(this.layer, annotationContainer);
+        canvasContainer.insertBefore(this.layer, overlayContainer);
 
         events.function('imageOverlay.serialize', () => ({ ...this.state }));
         events.function('imageOverlay.dirty', () => JSON.stringify(this.state) !== this.saved);

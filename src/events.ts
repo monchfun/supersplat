@@ -12,6 +12,7 @@ import type { UserStatus } from './publish';
 import type { Scene } from './scene';
 import type { ShortcutManager } from './shortcut-manager';
 import type { Splat } from './splat';
+import type { VirtualCameraData } from './virtual-cameras';
 
 type FunctionCallback = (...args: never[]) => unknown;
 
@@ -21,6 +22,14 @@ type Results = {
     'pointCloud.animTrack': AnimTrack;
     'docSerialize.pointCloud': PointCloudDocument;
     'track.active': string;
+    'virtualCameras.list': VirtualCameraData[];
+    'virtualCameras.serialize': VirtualCameraData[];
+    'virtualCameras.selected': string | null;
+    'virtualCameras.mode': 'translate' | 'rotate';
+    'virtualCameras.has': boolean;
+    'virtualCameras.gizmos': { id: string; position: Vec3; target: Vec3; selected: boolean }[];
+    'virtualCameras.dirty': boolean;
+    'virtualCameras.focusSelected': boolean;
     bgClr: Color;
     'camera.animTrack': CameraAnimTrack;
     'camera.bound': boolean;
@@ -35,9 +44,6 @@ type Results = {
         rotation: { x: number; y: number; z: number };
     };
     'camera.poses': readonly Pose[];
-    'camera.viewAngles': { pitch: number; yaw: number };
-    'camera.viewRotation': Vec3;
-    'camera.showInfo': boolean;
     'camera.showPoses': boolean;
     'doc.name': string | null;
     'grid.visible': boolean;

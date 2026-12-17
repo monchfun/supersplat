@@ -38,7 +38,6 @@ type ViewSettings = {
     showBound: boolean;
     showBoundDimensions?: boolean;
     showCameraPoses?: boolean;
-    showCameraInfo?: boolean;
     flySpeed: number;
     fovDolly?: boolean;
     // documents before the setting have none: 'auto'
@@ -123,10 +122,9 @@ const registerEditorEvents = (events: Events, editHistory: EditHistory, scene: S
         return (
             editHistory.cursor !== lastExportCursor ||
             antiAlias !== savedAntiAlias ||
-            !!events.invoke('annotations.dirty') ||
             !!events.invoke('imageOverlay.dirty') ||
-            !!events.invoke('camera.views.dirty') ||
-            !!events.invoke('pointCloud.dirty')
+            !!events.invoke('pointCloud.dirty') ||
+            !!events.invoke('virtualCameras.dirty')
         );
     });
 
@@ -157,7 +155,7 @@ const registerEditorEvents = (events: Events, editHistory: EditHistory, scene: S
         'camera.bound',
         'camera.boundDimensions',
         'camera.showPoses',
-        'camera.showInfo',
+        'virtualCameras.changed',
         'selection.changed',
         'selection.useDepth',
         'tool.coordSpace',
@@ -257,10 +255,6 @@ const registerEditorEvents = (events: Events, editHistory: EditHistory, scene: S
             }
 
             events.fire('camera.fov', camera.fov);
-            // Notify timeline capture after the camera has reached its new
-            // lens state. This is distinct from camera.fov, which is also
-            // emitted while evaluating a camera keyframe.
-            events.fire('camera.controller', 'posechange');
         }
     };
 
@@ -351,33 +345,12 @@ const registerEditorEvents = (events: Events, editHistory: EditHistory, scene: S
         setShowPoses(!events.invoke('camera.showPoses'));
     });
 
-    // camera.showInfo
-
-    let showInfo = scene.config.show.cameraInfo;
-
-    const setShowInfo = (visible: boolean) => {
-        if (visible !== showInfo) {
-            showInfo = visible;
-            events.fire('camera.showInfo', showInfo);
-        }
-    };
-
-    events.function('camera.showInfo', () => {
-        return showInfo;
-    });
-
-    events.on('camera.setShowInfo', (value: boolean) => {
-        setShowInfo(value);
-    });
-
-    events.on('camera.toggleShowInfo', () => {
-        setShowInfo(!events.invoke('camera.showInfo'));
-    });
-
     // camera.focus
 
     events.on('camera.focus', () => {
         events.fire('camera.setControlMode', 'orbit');
+
+        if (events.invoke('virtualCameras.focusSelected')) return;
 
         // the active tool's focus target (e.g. orient points) takes precedence
         const toolFocus: { position: Vec3; radius: number } | null = events.invoke('tool.focus');
@@ -981,7 +954,7 @@ const registerEditorEvents = (events: Events, editHistory: EditHistory, scene: S
 
     events.on('select.delete', () => {
         // Don't delete gaussians when a point-placing tool is active (backspace deletes its points instead)
-        if (['measure', 'orient', 'annotation'].includes(events.invoke('tool.active'))) {
+        if (['measure', 'orient'].includes(events.invoke('tool.active'))) {
             return;
         }
         // Don't delete gaussians while a polygon selection is in progress (backspace removes the last point instead)
@@ -1332,26 +1305,9 @@ const registerEditorEvents = (events: Events, editHistory: EditHistory, scene: S
         if (pose.roll !== undefined) scene.camera.roll = pose.roll;
     });
 
-    events.function('camera.viewAngles', () => ({ pitch: scene.camera.elevation, yaw: scene.camera.azim }));
-    events.on('camera.setViewAngles', (angles: { pitch?: number; yaw?: number }) => {
-        const { camera } = scene;
-        camera.setViewAngles(angles.pitch ?? camera.elevation, angles.yaw ?? camera.azim);
-    });
-    events.on('camera.setViewPosition', (position: Vec3) => {
-        scene.camera.setViewPosition(position);
-        events.fire('camera.controller', 'posechange');
-    });
-    events.function('camera.viewRotation', () => scene.camera.viewRotation);
-    events.on('camera.setViewRotation', (rotation: Vec3) => {
-        scene.camera.setViewRotation(rotation);
-        events.fire('camera.controller', 'posechange');
-    });
-    events.fire('camera.poseReady');
-
     // hack: fire events to initialize UI
     events.fire('camera.fov', scene.camera.fov);
     events.fire('view.bands', viewBands);
-    events.fire('camera.showInfo', showInfo);
     // needed because view.setStochastic and view.setSortMode only notify on a
     // change, so a stored preference equal to the initial value leaves the ui
     // showing its own default
@@ -1374,7 +1330,6 @@ const registerEditorEvents = (events: Events, editHistory: EditHistory, scene: S
             showBound: events.invoke('camera.bound'),
             showBoundDimensions: events.invoke('camera.boundDimensions'),
             showCameraPoses: events.invoke('camera.showPoses'),
-            showCameraInfo: events.invoke('camera.showInfo'),
             flySpeed: events.invoke('camera.flySpeed'),
             fovDolly: events.invoke('camera.fovDolly'),
             antiAlias: events.invoke('view.antiAlias')
@@ -1395,7 +1350,6 @@ const registerEditorEvents = (events: Events, editHistory: EditHistory, scene: S
         events.fire('camera.setBound', docView.showBound);
         events.fire('camera.setBoundDimensions', docView.showBoundDimensions ?? false);
         events.fire('camera.setShowPoses', docView.showCameraPoses ?? false);
-        events.fire('camera.setShowInfo', docView.showCameraInfo ?? false);
         events.fire('camera.setFlySpeed', docView.flySpeed);
         events.fire('camera.setFovDolly', docView.fovDolly ?? false);
         events.fire('view.setAntiAlias', docView.antiAlias ?? 'auto');

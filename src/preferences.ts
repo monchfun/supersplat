@@ -273,14 +273,6 @@ const registerPreferences = (events: Events, config: SceneConfig, urlArgs: objec
             group: 'overlays'
         },
         {
-            key: 'camera.showInfo',
-            setCommand: 'camera.setShowInfo',
-            urlPath: 'show.cameraInfo',
-            getDefault: () => config.show.cameraInfo,
-            validate: isBool,
-            group: 'overlays'
-        },
-        {
             key: 'camera.controlMode',
             setCommand: 'camera.setControlMode',
             getDefault: () => 'orbit',

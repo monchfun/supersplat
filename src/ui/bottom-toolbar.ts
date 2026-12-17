@@ -5,7 +5,6 @@ import type { ShortcutManager } from '../shortcut-manager';
 
 import { i18n } from './localization';
 import { MenuPanel } from './menu-panel';
-import annotationSvg from './svg/annotation-tag.svg';
 import measureSvg from './svg/measure.svg';
 import orientSvg from './svg/orient.svg';
 import redoSvg from './svg/redo.svg';
@@ -19,7 +18,9 @@ import polygonSvg from './svg/select-poly.svg';
 import sphereBrushSvg from './svg/select-sphere-brush.svg';
 import sphereSvg from './svg/select-sphere.svg';
 import undoSvg from './svg/undo.svg';
+import virtualCameraSvg from './svg/virtual-camera.svg';
 import type { Tooltips } from './tooltips';
+import { VirtualCameraPanel } from './virtual-camera-panel';
 // import cropSvg from './svg/crop.svg';
 
 const createSvg = (svgString: string) => {
@@ -254,6 +255,80 @@ class BottomToolbar extends Container {
             class: 'toolbar-tool'
         });
 
+        const virtualCamera = new Button({
+            id: 'bottom-toolbar-virtual-camera',
+            class: ['toolbar-tool', 'toolbar-flyout']
+        });
+        virtualCamera.dom.appendChild(createSvg(virtualCameraSvg));
+        i18n.onChange(
+            () => virtualCamera.dom.setAttribute('aria-label', i18n.t('tooltip.bottom-toolbar.virtual-camera')),
+            virtualCamera
+        );
+        tooltips.register(virtualCamera, () => i18n.t('tooltip.bottom-toolbar.virtual-camera'), 'top');
+
+        const virtualCameraPanel = new VirtualCameraPanel(events);
+        this.append(virtualCameraPanel);
+        let holdTimer = -1;
+        let heldForPanel = false;
+        let suppressClick = false;
+        const positionVirtualCameraPanel = () => {
+            const buttonRect = virtualCamera.dom.getBoundingClientRect();
+            const parentRect = this.dom.getBoundingClientRect();
+            virtualCameraPanel.dom.style.left = `${buttonRect.left - parentRect.left}px`;
+            virtualCameraPanel.dom.style.bottom = `${parentRect.bottom - buttonRect.top + 8}px`;
+        };
+        virtualCamera.dom.addEventListener('pointerdown', (event: PointerEvent) => {
+            if (event.button !== 0) return;
+            heldForPanel = false;
+            holdTimer = window.setTimeout(() => {
+                holdTimer = -1;
+                heldForPanel = true;
+                positionVirtualCameraPanel();
+                tooltips.hide();
+                virtualCameraPanel.hidden = false;
+            }, HOLD_MS);
+        });
+        virtualCamera.dom.addEventListener('pointerup', (event: PointerEvent) => {
+            if (event.button !== 0) return;
+            if (holdTimer !== -1) {
+                clearTimeout(holdTimer);
+                holdTimer = -1;
+                events.fire('virtualCameras.add');
+                suppressClick = true;
+            } else if (heldForPanel) {
+                suppressClick = true;
+            }
+        });
+        virtualCamera.dom.addEventListener('click', (event: MouseEvent) => {
+            if (suppressClick) {
+                suppressClick = false;
+                return;
+            }
+            if (event.detail === 0) events.fire('virtualCameras.add');
+        });
+        const cancelHold = () => {
+            if (holdTimer !== -1) {
+                clearTimeout(holdTimer);
+                holdTimer = -1;
+            }
+        };
+        virtualCamera.dom.addEventListener('pointerleave', cancelHold);
+        virtualCamera.dom.addEventListener('pointercancel', cancelHold);
+        window.addEventListener(
+            'pointerdown',
+            (event: PointerEvent) => {
+                const target = event.target as Node;
+                if (
+                    !virtualCameraPanel.hidden &&
+                    !virtualCameraPanel.dom.contains(target) &&
+                    !virtualCamera.dom.contains(target)
+                ) {
+                    virtualCameraPanel.hidden = true;
+                }
+            },
+            true
+        );
+
         // const crop = new Button({
         //     id: 'bottom-toolbar-crop',
         //     class: ['toolbar-tool', 'disabled']
@@ -286,21 +361,6 @@ class BottomToolbar extends Container {
             id: 'bottom-toolbar-orient',
             class: 'toolbar-tool'
         });
-
-        const annotation = new Button({
-            id: 'bottom-toolbar-annotation',
-            class: 'toolbar-tool'
-        });
-        annotation.dom.setAttribute('aria-label', 'Add annotation');
-        annotation.dom.appendChild(createSvg(annotationSvg));
-
-        const preview = new Button({
-            id: 'bottom-toolbar-preview',
-            class: 'toolbar-tool'
-        });
-        preview.dom.setAttribute('aria-label', 'Preview scene');
-        preview.dom.title = 'Preview scene';
-        preview.dom.appendChild(createSvg(annotationSvg));
 
         const coordSpace = new Button({
             id: 'bottom-toolbar-coord-space',
@@ -337,14 +397,12 @@ class BottomToolbar extends Container {
         this.append(new Element({ class: 'toolbar-separator' }));
         this.append(well(picker, brush, polygon, eyedropper));
         this.append(new Element({ class: 'toolbar-separator' }));
-        this.append(well(sphereBrush, sphere, box));
+        this.append(well(sphereBrush, sphere, box, virtualCamera));
         // crop belongs in the well above when it returns
         this.append(new Element({ class: 'toolbar-separator' }));
         this.append(well(move, rotate, scale));
         this.append(new Element({ class: 'toolbar-separator' }));
-        this.append(well(measure, orient, annotation));
-        this.append(new Element({ class: 'toolbar-separator' }));
-        this.append(preview);
+        this.append(well(measure, orient));
         this.append(coordSpace);
         this.append(origin);
 
@@ -361,11 +419,6 @@ class BottomToolbar extends Container {
         scale.dom.addEventListener('click', () => events.fire('tool.scale'));
         measure.dom.addEventListener('click', () => events.fire('tool.measure'));
         orient.dom.addEventListener('click', () => events.fire('tool.orient'));
-        annotation.dom.addEventListener('click', () => events.fire('tool.annotation'));
-        preview.dom.addEventListener('click', () => events.fire('preview.toggle'));
-        events.on('preview.changed', (enabled: boolean) => {
-            preview.class[enabled ? 'add' : 'remove']('active');
-        });
         coordSpace.dom.addEventListener('click', () => events.fire('tool.toggleCoordSpace'));
         origin.dom.addEventListener('click', (e: MouseEvent) => {
             if (events.invoke('tool.active') === 'orient') {
@@ -393,7 +446,6 @@ class BottomToolbar extends Container {
             scale.class[toolName === 'scale' ? 'add' : 'remove']('active');
             measure.class[toolName === 'measure' ? 'add' : 'remove']('active');
             orient.class[toolName === 'orient' ? 'add' : 'remove']('active');
-            annotation.class[toolName === 'annotation' ? 'add' : 'remove']('active');
         });
 
         events.on('tool.coordSpace', (space: 'local' | 'world') => {

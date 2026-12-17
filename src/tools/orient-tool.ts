@@ -62,12 +62,12 @@ class OrientTool {
         scene: Scene,
         parent: HTMLElement,
         canvasContainer: Container,
-        annotationParent: HTMLElement
+        overlayParent: HTMLElement
     ) {
         // the edge length labels (shown when 'show dimensions' is enabled);
         // the points, edges and plane fill render in the scene via the shared
         // tool overlay
-        const dimLabels = new DimensionLabels(scene, canvasContainer.dom, annotationParent, 'orient-tool-svg', 3);
+        const dimLabels = new DimensionLabels(scene, canvasContainer.dom, overlayParent, 'orient-tool-svg', 3);
 
         // ui
         const hintLabel = new Label({ class: 'select-toolbar-label' });

@@ -49,7 +49,6 @@ const popupConfig: Record<string, CategoryConfig> = {
             { id: 'grid.toggleVisible', localeKey: 'popup.shortcuts.toggle-grid' },
             { id: 'view.toggleMode', localeKey: 'popup.shortcuts.toggle-mode' },
             { id: 'view.toggleEditView', localeKey: 'popup.shortcuts.toggle-edit-view' },
-            { id: 'camera.toggleShowInfo', localeKey: 'popup.shortcuts.toggle-camera-info' },
             { id: 'select.hide', localeKey: 'popup.shortcuts.lock-selected-splats' },
             { id: 'select.unhide', localeKey: 'popup.shortcuts.unlock-all-splats' }
         ]

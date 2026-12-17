@@ -295,26 +295,6 @@ class OverlaysPanel extends Container {
         showCameraPosesRow.append(showCameraPosesLabel);
         showCameraPosesRow.append(showCameraPosesToggle);
 
-        // show camera info
-
-        const showCameraInfoRow = new Container({
-            class: 'settings-panel-row'
-        });
-
-        const showCameraInfoLabel = new Label({
-            class: 'settings-panel-row-label'
-        });
-        i18n.bindText(showCameraInfoLabel, 'panel.overlays.camera-info');
-
-        const showCameraInfoToggle = new BooleanInput({
-            type: 'toggle',
-            class: 'settings-panel-row-toggle',
-            value: false
-        });
-
-        showCameraInfoRow.append(showCameraInfoLabel);
-        showCameraInfoRow.append(showCameraInfoToggle);
-
         // frame timings overlay
 
         const perfOverlayRow = new Container({
@@ -359,7 +339,6 @@ class OverlaysPanel extends Container {
         rowToggles(showBoundRow, showBoundToggle);
         rowToggles(showBoundDimensionsRow, showBoundDimensionsToggle);
         rowToggles(showCameraPosesRow, showCameraPosesToggle);
-        rowToggles(showCameraInfoRow, showCameraInfoToggle);
         rowToggles(perfOverlayRow, perfOverlayToggle);
         rowToggles(overdrawRow, overdrawToggle);
 
@@ -375,7 +354,6 @@ class OverlaysPanel extends Container {
         this.append(showBoundRow);
         this.append(showBoundDimensionsRow);
         this.append(showCameraPosesRow);
-        this.append(showCameraInfoRow);
         this.append(sectionHeader('panel.overlays.section-diagnostics'));
         this.append(perfOverlayRow);
         this.append(overdrawRow);
@@ -396,7 +374,6 @@ class OverlaysPanel extends Container {
             showBoundDimensionsRow.enabled = bound;
             showBoundDimensionsToggle.value = events.invoke('camera.boundDimensions');
             showCameraPosesToggle.value = events.invoke('camera.showPoses');
-            showCameraInfoToggle.value = events.invoke('camera.showInfo');
             perfOverlayToggle.value = events.invoke('view.perfOverlay');
             overdrawToggle.value = events.invoke('view.overdraw');
         };
@@ -481,16 +458,6 @@ class OverlaysPanel extends Container {
             events.fire('camera.setShowPoses', showCameraPosesToggle.value);
         });
 
-        // show camera info
-
-        events.on('camera.showInfo', (visible: boolean) => {
-            showCameraInfoToggle.value = visible;
-        });
-
-        showCameraInfoToggle.on('change', () => {
-            events.fire('camera.setShowInfo', showCameraInfoToggle.value);
-        });
-
         // frame timings overlay
 
         events.on('view.perfOverlay', (value: boolean) => {
@@ -517,12 +484,6 @@ class OverlaysPanel extends Container {
         tooltips.register(
             showGridLabel,
             () => i18n.formatTooltipWithShortcut(i18n.t('panel.overlays.grid'), shortcut),
-            'left'
-        );
-        const cameraInfoShortcut = shortcutManager.formatShortcut('camera.toggleShowInfo');
-        tooltips.register(
-            showCameraInfoLabel,
-            () => i18n.formatTooltipWithShortcut(i18n.t('panel.overlays.camera-info'), cameraInfoShortcut),
             'left'
         );
         tooltips.register(resetButton, () => i18n.t('panel.settings.reset'), 'left');

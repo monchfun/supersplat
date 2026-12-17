@@ -9,7 +9,6 @@ import type { BlobReadSource } from '../io';
 
 import { AboutPopup } from './about-popup';
 import { BottomToolbar } from './bottom-toolbar';
-import { CameraInfoOverlay } from './camera-info-overlay';
 import { ClipboardMenu } from './clipboard-menu';
 import { DataPanel } from './data-panel';
 import { ExportPopup } from './export-popup';
@@ -44,7 +43,7 @@ class EditorUI {
     appContainer: Container;
     topContainer: Container;
     canvasContainer: Container;
-    annotationContainer: Container;
+    overlayContainer: Container;
     toolsContainer: Container;
     canvas: HTMLCanvasElement;
     popup: Popup;
@@ -104,10 +103,10 @@ class EditorUI {
             id: 'canvas-container'
         });
 
-        // world-space annotations paint above the canvas but below all editor
-        // chrome, so panels and toolbars naturally occlude them
-        const annotationContainer = new Container({
-            id: 'annotation-container'
+        // screen-space helpers paint above the canvas but below editor chrome,
+        // so panels and toolbars naturally occlude them
+        const overlayContainer = new Container({
+            id: 'overlay-container'
         });
 
         // tools container
@@ -129,13 +128,11 @@ class EditorUI {
         const rightToolbar = new RightToolbar(events, tooltips);
         const modeToolbar = new ModeToolbar(events, tooltips);
         const menu = new Menu(events);
-        const cameraInfoOverlay = new CameraInfoOverlay(events, tooltips);
         const perfOverlay = new PerfOverlay(events);
         const overdrawLegend = new OverdrawLegend(events);
 
         canvasContainer.dom.appendChild(canvas);
-        canvasContainer.append(annotationContainer);
-        canvasContainer.append(cameraInfoOverlay);
+        canvasContainer.append(overlayContainer);
         canvasContainer.append(perfOverlay);
         canvasContainer.append(overdrawLegend);
         canvasContainer.append(toolsContainer);
@@ -224,7 +221,7 @@ class EditorUI {
         this.appContainer = appContainer;
         this.topContainer = topContainer;
         this.canvasContainer = canvasContainer;
-        this.annotationContainer = annotationContainer;
+        this.overlayContainer = overlayContainer;
         this.toolsContainer = toolsContainer;
         this.canvas = canvas;
         this.popup = popup;
