@@ -100,7 +100,7 @@ class CameraPoseGizmos extends Element {
         const { scene } = this;
         const visible =
             scene.camera.renderOverlays &&
-            (scene.events.invoke('camera.showPoses') || scene.events.invoke('virtualCameras.has'));
+            (scene.events.invoke('camera.showPoses') || scene.events.invoke('virtualCameras.active'));
 
         if (visible && this.dirty) {
             this.dirty = false;
@@ -115,7 +115,9 @@ class CameraPoseGizmos extends Element {
 
     private rebuildMesh() {
         const poses = this.scene.events.invoke('camera.poses').map((pose) => ({ ...pose, selected: false }));
-        const virtualCameras = this.scene.events.invoke('virtualCameras.gizmos');
+        const virtualCameras = this.scene.events.invoke('virtualCameras.active')
+            ? this.scene.events.invoke('virtualCameras.gizmos')
+            : [];
         const markers = [...poses, ...virtualCameras];
         if (markers.length === 0) {
             this.mesh.primitive[0].count = 0;

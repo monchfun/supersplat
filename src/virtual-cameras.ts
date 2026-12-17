@@ -139,7 +139,7 @@ class VirtualCameras implements Tool {
         events.function('virtualCameras.list', () => cloneCameras(this.cameras));
         events.function('virtualCameras.selected', () => this.selectedId);
         events.function('virtualCameras.mode', () => this.mode);
-        events.function('virtualCameras.has', () => this.cameras.length > 0);
+        events.function('virtualCameras.active', () => this.active);
         events.function('virtualCameras.gizmos', () => this.gizmoData());
         events.function('virtualCameras.serialize', () => cloneCameras(this.cameras));
         events.function('virtualCameras.dirty', () => JSON.stringify(this.cameras) !== this.saved);

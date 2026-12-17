@@ -26,7 +26,7 @@ type Results = {
     'virtualCameras.serialize': VirtualCameraData[];
     'virtualCameras.selected': string | null;
     'virtualCameras.mode': 'translate' | 'rotate';
-    'virtualCameras.has': boolean;
+    'virtualCameras.active': boolean;
     'virtualCameras.gizmos': { id: string; position: Vec3; target: Vec3; selected: boolean }[];
     'virtualCameras.dirty': boolean;
     'virtualCameras.focusSelected': boolean;

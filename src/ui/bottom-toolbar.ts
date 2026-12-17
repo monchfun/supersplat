@@ -5,6 +5,7 @@ import type { ShortcutManager } from '../shortcut-manager';
 
 import { i18n } from './localization';
 import { MenuPanel } from './menu-panel';
+import virtualCameraSvg from './svg/camera-panel.svg';
 import measureSvg from './svg/measure.svg';
 import orientSvg from './svg/orient.svg';
 import redoSvg from './svg/redo.svg';
@@ -18,7 +19,6 @@ import polygonSvg from './svg/select-poly.svg';
 import sphereBrushSvg from './svg/select-sphere-brush.svg';
 import sphereSvg from './svg/select-sphere.svg';
 import undoSvg from './svg/undo.svg';
-import virtualCameraSvg from './svg/virtual-camera.svg';
 import type { Tooltips } from './tooltips';
 // import cropSvg from './svg/crop.svg';
 
