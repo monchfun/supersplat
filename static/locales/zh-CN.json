@@ -457,9 +457,9 @@
     "virtual-camera.rotation": "旋转",
     "virtual-camera.translate": "移动",
     "virtual-camera.rotate": "旋转",
-    "virtual-camera.frustum-size": "视锥大小（X 宽、Y 高、Z 深）",
+    "virtual-camera.frustum-size": "大小",
     "panel.scene.cameras": "摄像机",
     "virtual-camera.list-empty": "暂无保存的视角",
-    "virtual-camera.add-view": "添加视角",
+    "virtual-camera.add-view": "保存相机",
     "virtual-camera.delete": "删除摄像机"
 }

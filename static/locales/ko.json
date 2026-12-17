@@ -457,9 +457,9 @@
     "virtual-camera.rotation": "회전",
     "virtual-camera.translate": "이동",
     "virtual-camera.rotate": "회전",
-    "virtual-camera.frustum-size": "절두체 크기 (X 너비, Y 높이, Z 깊이)",
+    "virtual-camera.frustum-size": "크기",
     "panel.scene.cameras": "카메라",
     "virtual-camera.list-empty": "저장된 뷰가 없습니다",
-    "virtual-camera.add-view": "뷰 추가",
+    "virtual-camera.add-view": "카메라 저장",
     "virtual-camera.delete": "카메라 삭제"
 }

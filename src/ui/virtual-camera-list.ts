@@ -20,7 +20,7 @@ class VirtualCameraList extends PanelSection {
             id: 'scene-virtual-cameras',
             icon: cameraPanelSvg,
             localeKey: 'panel.scene.cameras',
-            collapsed: true
+            collapsed: false
         });
 
         const list = new Container({ class: 'virtual-camera-list' });

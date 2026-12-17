@@ -457,9 +457,9 @@
     "virtual-camera.rotation": "Поворот",
     "virtual-camera.translate": "Переместить",
     "virtual-camera.rotate": "Повернуть",
-    "virtual-camera.frustum-size": "Размер усечённой пирамиды (X ширина, Y высота, Z глубина)",
+    "virtual-camera.frustum-size": "Размер",
     "panel.scene.cameras": "Камеры",
     "virtual-camera.list-empty": "Нет сохранённых видов",
-    "virtual-camera.add-view": "Добавить вид",
+    "virtual-camera.add-view": "Сохранить камеру",
     "virtual-camera.delete": "Удалить камеру"
 }
