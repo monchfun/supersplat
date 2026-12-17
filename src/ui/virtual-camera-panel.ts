@@ -71,12 +71,10 @@ class VirtualCameraPanel extends Container {
             updating = false;
         };
 
-        translate.on('pointerdown', (event: PointerEvent) => {
-            event.stopPropagation();
+        translate.on('click', () => {
             events.fire('virtualCameras.setMode', 'translate');
         });
-        rotate.on('pointerdown', (event: PointerEvent) => {
-            event.stopPropagation();
+        rotate.on('click', () => {
             events.fire('virtualCameras.setMode', 'rotate');
         });
         position.on('change', (value: number[]) => {

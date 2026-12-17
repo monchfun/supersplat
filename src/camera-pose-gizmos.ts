@@ -77,7 +77,7 @@ class CameraPoseGizmos extends Element {
         // mark dirty when poses or scene bound change
         const markDirty = () => {
             this.dirty = true;
-            if (scene.events.functions.has('camera.showPoses') && scene.events.invoke('camera.showPoses')) {
+            if (scene.events.invoke('camera.showPoses')) {
                 scene.forceRender = true;
             }
         };
@@ -88,7 +88,6 @@ class CameraPoseGizmos extends Element {
         events.on('track.keyUpdated', markDirty);
         events.on('track.keysCleared', markDirty);
         events.on('track.keysLoaded', markDirty);
-        events.on('virtualCameras.changed', markDirty);
         events.on('scene.boundChanged', markDirty);
     }
 
@@ -98,9 +97,7 @@ class CameraPoseGizmos extends Element {
 
     onPreRender() {
         const { scene } = this;
-        const visible =
-            scene.camera.renderOverlays &&
-            (scene.events.invoke('camera.showPoses') || scene.events.invoke('virtualCameras.active'));
+        const visible = scene.events.invoke('camera.showPoses') && scene.camera.renderOverlays;
 
         if (visible && this.dirty) {
             this.dirty = false;
@@ -114,12 +111,8 @@ class CameraPoseGizmos extends Element {
     }
 
     private rebuildMesh() {
-        const poses = this.scene.events.invoke('camera.poses').map((pose) => ({ ...pose, selected: false }));
-        const virtualCameras = this.scene.events.invoke('virtualCameras.active')
-            ? this.scene.events.invoke('virtualCameras.gizmos')
-            : [];
-        const markers = [...poses, ...virtualCameras];
-        if (markers.length === 0) {
+        const poses = this.scene.events.invoke('camera.poses');
+        if (!poses || poses.length === 0) {
             this.mesh.primitive[0].count = 0;
             return;
         }
@@ -129,7 +122,7 @@ class CameraPoseGizmos extends Element {
         const halfW = depth * 0.75;
         const halfH = depth * 0.5;
 
-        const numVerts = markers.length * VERTS_PER_CAMERA;
+        const numVerts = poses.length * VERTS_PER_CAMERA;
         const positions: number[] = [];
         const colors = new Uint8Array(numVerts * 4);
 
@@ -137,7 +130,7 @@ class CameraPoseGizmos extends Element {
             positions.push(a.x, a.y, a.z, b.x, b.y, b.z);
         };
 
-        for (const pose of markers) {
+        for (const pose of poses) {
             const { position, target } = pose;
 
             // forward direction
@@ -180,16 +173,12 @@ class CameraPoseGizmos extends Element {
             pushLine(tmpTR, tmpUpTip);
         }
 
-        for (let marker = 0; marker < markers.length; marker++) {
-            const start = marker * VERTS_PER_CAMERA;
-            const end = start + VERTS_PER_CAMERA;
-            for (let i = start; i < end; i++) {
-                const offset = i * 4;
-                colors[offset] = markers[marker].selected ? 255 : 0;
-                colors[offset + 1] = markers[marker].selected ? 128 : 255;
-                colors[offset + 2] = markers[marker].selected ? 0 : 255;
-                colors[offset + 3] = 255;
-            }
+        for (let i = 0; i < numVerts; i++) {
+            const offset = i * 4;
+            colors[offset] = 0;
+            colors[offset + 1] = 255;
+            colors[offset + 2] = 255;
+            colors[offset + 3] = 255;
         }
 
         this.mesh.setPositions(positions);

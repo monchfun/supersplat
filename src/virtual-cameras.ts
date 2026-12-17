@@ -1,5 +1,5 @@
 import type { Container } from '@playcanvas/pcui';
-import { Entity, Quat, RotateGizmo, TranslateGizmo, Vec3 } from 'playcanvas';
+import { CameraGizmo, Color, Entity, Quat, RotateGizmo, TranslateGizmo, Vec3 } from 'playcanvas';
 
 import type { Events } from './events';
 import type { Scene } from './scene';
@@ -81,6 +81,7 @@ class VirtualCameras implements Tool {
     private readonly scene: Scene;
     private readonly events: Events;
     private readonly entity: Entity;
+    private readonly cameraGizmo: CameraGizmo;
     private readonly translate: TranslateGizmo;
     private readonly rotate: RotateGizmo;
     private mode: 'translate' | 'rotate' = 'translate';
@@ -92,7 +93,14 @@ class VirtualCameras implements Tool {
         this.events = events;
         this.scene = scene;
         this.entity = new Entity('virtualCamera');
+        this.entity.addComponent('camera', { enabled: false });
         scene.app.root.addChild(this.entity);
+
+        this.cameraGizmo = new CameraGizmo(scene.camera.camera, scene.gizmoLayer);
+        this.cameraGizmo.handles = false;
+        this.cameraGizmo.icon = false;
+        this.cameraGizmo.lineThickness = 1.2;
+        this.cameraGizmo.setTheme({ base: new Color(0.7, 0.7, 0.7, 1), occluded: new Color(0.7, 0.7, 0.7, 0.25) });
 
         this.translate = new TranslateGizmo(scene.camera.camera, scene.gizmoLayer);
         this.rotate = new RotateGizmo(scene.camera.camera, scene.gizmoLayer);
@@ -140,7 +148,6 @@ class VirtualCameras implements Tool {
         events.function('virtualCameras.selected', () => this.selectedId);
         events.function('virtualCameras.mode', () => this.mode);
         events.function('virtualCameras.active', () => this.active);
-        events.function('virtualCameras.gizmos', () => this.gizmoData());
         events.function('virtualCameras.serialize', () => cloneCameras(this.cameras));
         events.function('virtualCameras.dirty', () => JSON.stringify(this.cameras) !== this.saved);
         events.function('virtualCameras.focusSelected', () => this.focusSelected());
@@ -176,6 +183,7 @@ class VirtualCameras implements Tool {
         this.toolbar.hidden = true;
         this.translate.detach();
         this.rotate.detach();
+        this.cameraGizmo.detach();
         this.events.fire('virtualCameras.toolDeactivated');
         this.scene.forceRender = true;
     }
@@ -244,6 +252,11 @@ class VirtualCameras implements Tool {
         if (!camera || !this.active) return;
         this.entity.setPosition(camera.position[0], camera.position[1], camera.position[2]);
         this.entity.setLocalEulerAngles(camera.rotation[0], camera.rotation[1], camera.rotation[2]);
+        this.entity.camera.fov = camera.fov;
+        this.entity.camera.nearClip = Math.min(0.1, camera.distance * 0.01);
+        this.entity.camera.farClip = camera.distance;
+        this.cameraGizmo.detach();
+        this.cameraGizmo.attach([this.entity]);
         (this.mode === 'translate' ? this.translate : this.rotate).attach([this.entity]);
     }
 
@@ -329,16 +342,6 @@ class VirtualCameras implements Tool {
         this.scene.camera.onUpdate(0);
         this.scene.forceRender = true;
         return true;
-    }
-
-    private gizmoData() {
-        return this.cameras.map((camera) => {
-            const rotation = new Quat().setFromEulerAngles(...camera.rotation);
-            const forward = rotation.transformVector(Vec3.FORWARD, new Vec3());
-            const position = new Vec3(...camera.position);
-            const target = position.clone().addScaled(forward, camera.distance);
-            return { id: camera.id, position, target, selected: camera.id === this.selectedId };
-        });
     }
 
     private deserialize(value: unknown[]) {

@@ -27,7 +27,6 @@ type Results = {
     'virtualCameras.selected': string | null;
     'virtualCameras.mode': 'translate' | 'rotate';
     'virtualCameras.active': boolean;
-    'virtualCameras.gizmos': { id: string; position: Vec3; target: Vec3; selected: boolean }[];
     'virtualCameras.dirty': boolean;
     'virtualCameras.focusSelected': boolean;
     bgClr: Color;
