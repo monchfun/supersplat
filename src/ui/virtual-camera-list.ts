@@ -28,12 +28,13 @@ class VirtualCameraList extends PanelSection {
 
         const render = () => {
             if (!events.functions.has('virtualCameras.list')) return;
-            list.clear();
             const cameras = events.invoke('virtualCameras.list') as VirtualCameraData[];
             const selectedId = events.invoke('virtualCameras.selected');
+            const rows: Container[] = [];
             cameras.forEach((camera, index) => {
                 const row = new Container({
-                    class: ['virtual-camera-list-item', camera.id === selectedId ? 'selected' : '']
+                    class:
+                        camera.id === selectedId ? ['virtual-camera-list-item', 'selected'] : 'virtual-camera-list-item'
                 });
                 const name = new Label({
                     class: 'virtual-camera-list-name',
@@ -68,8 +69,10 @@ class VirtualCameraList extends PanelSection {
                         events.fire('virtualCameras.delete', camera.id);
                     }
                 });
-                list.append(row);
+                rows.push(row);
             });
+            list.clear();
+            rows.forEach((row) => list.append(row));
             if (cameras.length === 0) {
                 const empty = new Label({ class: 'virtual-camera-list-empty' });
                 i18n.bindText(empty, 'virtual-camera.list-empty');
